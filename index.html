@@ -332,7 +332,7 @@
                 </div>
                 <div style="display:flex; align-items:center; gap:10px;">
                     <span style="font-size:0.75rem; color:var(--accent-green); background:rgba(16,185,129,0.12); padding:5px 10px; border-radius:99px; font-weight:700;">
-                        <i class="fa-solid fa-circle" style="font-size:7px;"></i> Live Sync
+                        <i class="fa-solid fa-circle" style="font-size:7px;"></i> Live Multi-Sync
                     </span>
                     <button class="btn-glass" style="padding:7px 14px; font-size:0.82rem; color:var(--accent-red);" onclick="app.logoutAdmin()">
                         <i class="fa-solid fa-right-from-bracket"></i> Lock / Logout
@@ -371,12 +371,18 @@
                 <button class="admin-tab" data-tab="codeEditor" onclick="app.switchAdminTab('codeEditor')">
                     <i class="fa-solid fa-code"></i> Find & Replace Code
                 </button>
+                <button class="admin-tab" data-tab="storageNodes" onclick="app.switchAdminTab('storageNodes')">
+                    <i class="fa-solid fa-database"></i> Multi-Firebase Storage
+                </button>
                 <button class="admin-tab" data-tab="supportSettings" onclick="app.switchAdminTab('supportSettings')">Store & Support Settings</button>
             </div>
 
             <!-- Tab: Product Management -->
             <div id="adminTabProducts">
-                <div style="display:flex; justify-content:flex-end; margin-bottom:14px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+                    <div id="storageStatusBanner" style="font-size:0.8rem; color:var(--text-secondary);">
+                        <i class="fa-solid fa-server" style="color:var(--accent-purple);"></i> Storage Nodes Connected: <strong id="connectedNodesCount" style="color:#fff;">0</strong>
+                    </div>
                     <button class="btn-gradient" style="padding:9px 18px; font-size:0.85rem;" onclick="app.openProductModal()">
                         <i class="fa-solid fa-plus"></i> Add Product
                     </button>
@@ -419,7 +425,6 @@
             <!-- Tab: Live Find & Replace Code Editor -->
             <div id="adminTabCodeEditor" style="display:none;">
                 <div style="display: grid; grid-template-columns: 1fr; gap: 20px; max-width: 850px;">
-                    <!-- Create / Edit Patch Box -->
                     <div style="background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: var(--radius-lg); padding: 20px;">
                         <h3 style="margin-bottom: 6px; font-size: 1.1rem;">
                             <i class="fa-solid fa-wand-magic-sparkles gradient-text"></i> User Panel Live Find & Replace
@@ -464,13 +469,54 @@
                         </div>
                     </div>
 
-                    <!-- Active Patches List -->
                     <div style="background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: var(--radius-lg); padding: 20px;">
                         <h4 style="font-size: 0.95rem; margin-bottom: 12px; color: var(--accent-purple);">
                             <i class="fa-solid fa-list-check"></i> Saved Find & Replace Rules
                         </h4>
                         <div id="adminCodePatchList" style="display: flex; flex-direction: column; gap: 10px;">
                             <p style="font-size: 0.8rem; color: var(--text-muted);">No active code patches yet.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Multi-Firebase Storage Nodes -->
+            <div id="adminTabStorageNodes" style="display:none;">
+                <div style="display: grid; grid-template-columns: 1fr; gap: 20px; max-width: 850px;">
+                    <div style="background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: var(--radius-lg); padding: 20px;">
+                        <h3 style="margin-bottom: 6px; font-size: 1.1rem;">
+                            <i class="fa-solid fa-server gradient-text"></i> Add Extra Firebase for Product & Image Storage
+                        </h3>
+                        <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 16px;">
+                            All User Data (Orders, Reviews, Chats) Default Firebase me save hoga, jabki Products aur Images in Extra Firebase databases me distribute hokar save honge.
+                        </p>
+
+                        <div class="form-group">
+                            <label>Storage Node Name *</label>
+                            <input type="text" id="fbNodeName" class="form-control" placeholder="e.g. Storage Firebase 1">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Firebase Config JSON / Object *</label>
+                            <textarea id="fbNodeConfig" class="form-control" rows="6" style="font-family: monospace; font-size: 0.8rem;" placeholder='{
+  "apiKey": "AIzaSy...",
+  "authDomain": "your-app.firebaseapp.com",
+  "databaseURL": "https://your-app-default-rtdb.firebaseio.com",
+  "projectId": "your-app"
+}'></textarea>
+                        </div>
+
+                        <button class="btn-gradient" style="width:100%; padding:11px;" onclick="app.addStorageFirebaseNode()">
+                            <i class="fa-solid fa-plus"></i> Connect & Save Storage Firebase
+                        </button>
+                    </div>
+
+                    <div style="background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: var(--radius-lg); padding: 20px;">
+                        <h4 style="font-size: 0.95rem; margin-bottom: 12px; color: var(--accent-purple);">
+                            <i class="fa-solid fa-network-wired"></i> Active Storage Firebase Nodes
+                        </h4>
+                        <div id="adminStorageNodeList" style="display: flex; flex-direction: column; gap: 10px;">
+                            <p style="font-size: 0.8rem; color: var(--text-muted);">No extra Firebase nodes added yet.</p>
                         </div>
                     </div>
                 </div>
@@ -517,8 +563,10 @@
                 <input type="text" id="admProdName" class="form-control" required>
             </div>
             <div class="form-group">
-                <label>Category *</label>
-                <input type="text" id="admProdCategory" class="form-control" placeholder="e.g. Electronics, Fashion, Deals" required>
+                <label>Category * (Choose existing or type new)</label>
+                <input type="text" id="admProdCategory" list="admCategoryDatalist" class="form-control" placeholder="Select below or type a new category..." autocomplete="off" required>
+                <datalist id="admCategoryDatalist"></datalist>
+                <div id="admExistingCatChips" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
             </div>
             <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
                 <div class="form-group">
@@ -553,7 +601,7 @@
             </div>
 
             <div class="form-group">
-                <label>Product Images (Upload from Device OR Add Image Links) *</label>
+                <label>Product Images (Saved to Extra Storage Firebase) *</label>
                 <div style="display:flex; gap:8px; margin-bottom:8px;">
                     <label class="btn-glass" style="flex:1; padding:9px 12px; font-size:0.8rem; cursor:pointer; border:1px dashed var(--accent-purple); color:#fff; margin:0;">
                         <i class="fa-solid fa-cloud-arrow-up" style="color:var(--accent-purple);"></i> Upload Photos
@@ -577,7 +625,7 @@
                 <label>Description</label>
                 <textarea id="admProdDesc" class="form-control" placeholder="Enter product details"></textarea>
             </div>
-            <button class="btn-gradient" style="width:100%; padding:11px;" onclick="app.saveAdminProduct()">Save to Catalog</button>
+            <button class="btn-gradient" style="width:100%; padding:11px;" onclick="app.saveAdminProduct()">Save to Multi-Firebase Storage</button>
         </div>
     </div>
 
@@ -590,6 +638,7 @@
         import { getDatabase, ref, set, update, remove, onValue, push } 
                from "https://www.gstatic.com/firebasejs/10.9.0/firebase-database.js";
 
+        // Default Firebase (Stores User Data, Orders, Chats, Reviews, Settings & Storage Node Configs)
         const firebaseConfig = {
             apiKey: "AIzaSyDeJeap763kAEYjjCXaTP4EEDfvmE29hEw",
             authDomain: "saurabhadmin-fd6cb.firebaseapp.com",
@@ -603,8 +652,16 @@
         const fbApp = initializeApp(firebaseConfig);
         const db = getDatabase(fbApp);
 
-                window.state = {
+        // Multiple Storage Firebase Instances Manager
+        const storageApps = {};
+        const storageDbs = {};
+        const storageListeners = {};
+
+        window.state = {
             products: {},
+            productIndexes: {},
+            extraProducts: {},
+            storageNodes: {},
             orders: {},
             reviews: {},
             blockedUsers: {},
@@ -626,7 +683,6 @@
             isAdmin: localStorage.getItem('rudra_admin_unlocked') === 'true'
         };
 
-
         const app = {
             adminTempImages: [],
             adminTempTiers: [],
@@ -638,7 +694,7 @@
                 this.setupRealtimeListeners();
             },
 
-                        verifyAdminPin() {
+            verifyAdminPin() {
                 const entered = document.getElementById('adminPinInput').value.trim();
                 if (entered === state.adminPin) {
                     state.isAdmin = true;
@@ -660,6 +716,7 @@
                 this.renderAdminReviews();
                 this.renderAdminChatList();
                 this.populateAdminSettings();
+                this.renderStorageNodes();
             },
 
             logoutAdmin() {
@@ -671,12 +728,77 @@
                 this.showToast('🔒 Admin Panel Locked');
             },
 
+            rebuildMergedProducts() {
+                const merged = {};
+                Object.entries(state.productIndexes || {}).forEach(([id, val]) => {
+                    if (val && !val._isPointer) {
+                        merged[id] = val;
+                    }
+                });
+                Object.values(state.extraProducts || {}).forEach(nodeProds => {
+                    Object.entries(nodeProds || {}).forEach(([id, prod]) => {
+                        merged[id] = prod;
+                    });
+                });
+                state.products = merged;
+                if (state.isAdmin) {
+                    this.renderAdminProducts();
+                    this.renderStorageNodes();
+                }
+                this.updateStats();
+            },
+
+            syncStorageNodes(nodesObj) {
+                state.storageNodes = nodesObj || {};
+                const activeIds = Object.keys(state.storageNodes);
+
+                const countEl = document.getElementById('connectedNodesCount');
+                if (countEl) countEl.innerText = activeIds.length;
+
+                // Remove deleted nodes
+                Object.keys(storageDbs).forEach(nodeId => {
+                    if (!activeIds.includes(nodeId)) {
+                        if (storageListeners[nodeId]) storageListeners[nodeId]();
+                        delete storageListeners[nodeId];
+                        delete storageDbs[nodeId];
+                        delete state.extraProducts[nodeId];
+                    }
+                });
+
+                // Connect new nodes simultaneously
+                activeIds.forEach(nodeId => {
+                    const node = state.storageNodes[nodeId];
+                    if (!node || !node.config || !node.config.databaseURL) return;
+
+                    if (!storageDbs[nodeId]) {
+                        try {
+                            const extraApp = initializeApp(node.config, 'admin_storage_node_' + nodeId);
+                            const extraDb = getDatabase(extraApp);
+                            storageApps[nodeId] = extraApp;
+                            storageDbs[nodeId] = extraDb;
+
+                            storageListeners[nodeId] = onValue(ref(extraDb, 'products'), (snap) => {
+                                state.extraProducts[nodeId] = snap.val() || {};
+                                this.rebuildMergedProducts();
+                            });
+                        } catch (err) {
+                            console.error('Failed to connect storage node:', nodeId, err);
+                        }
+                    }
+                });
+
+                this.rebuildMergedProducts();
+                if (state.isAdmin) this.renderStorageNodes();
+            },
 
             setupRealtimeListeners() {
+                onValue(ref(db, 'storageNodes'), (snapshot) => {
+                    this.syncStorageNodes(snapshot.val() || {});
+                });
+
                 onValue(ref(db, 'products'), (snapshot) => {
-                    state.products = snapshot.val() || {};
-                    if (state.isAdmin) this.renderAdminProducts();
-                    this.updateStats();
+                    state.productIndexes = snapshot.val() || {};
+                    this.rebuildMergedProducts();
                 });
 
                 onValue(ref(db, 'orders'), (snapshot) => {
@@ -720,14 +842,16 @@
             },
 
             switchAdminTab(tab) {
-                ['products', 'orders', 'reviews', 'chats', 'codeEditor', 'supportSettings'].forEach(t => {
-                    document.getElementById(`adminTab${t.charAt(0).toUpperCase() + t.slice(1)}`).style.display = (t === tab ? 'block' : 'none');
+                ['products', 'orders', 'reviews', 'chats', 'codeEditor', 'storageNodes', 'supportSettings'].forEach(t => {
+                    const el = document.getElementById(`adminTab${t.charAt(0).toUpperCase() + t.slice(1)}`);
+                    if (el) el.style.display = (t === tab ? 'block' : 'none');
                 });
                 document.querySelectorAll('.admin-tab').forEach(b => {
                     b.classList.toggle('active', b.dataset.tab === tab);
                 });
                 if (tab === 'chats') this.renderAdminChatList();
                 if (tab === 'codeEditor') this.renderCodePatches();
+                if (tab === 'storageNodes') this.renderStorageNodes();
             },
 
             updateStats() {
@@ -740,6 +864,101 @@
                 document.getElementById('adminTotalOrders').innerText = orders.length;
                 document.getElementById('adminPendingOrders').innerText = pending;
                 document.getElementById('adminActiveProducts').innerText = activeProducts;
+            },
+
+            // Smart Firebase Config Extractor (Supports Full JS Snippet, const firebaseConfig = {...}, or JSON)
+            addStorageFirebaseNode() {
+                const name = document.getElementById('fbNodeName').value.trim() || 'Storage Node';
+                const rawInput = document.getElementById('fbNodeConfig').value.trim();
+
+                if (!rawInput) {
+                    this.showToast('Please paste Firebase Config code.');
+                    return;
+                }
+
+                const extractField = (key) => {
+                    const regex = new RegExp(`["']?${key}["']?\\s*:\\s*["'\`]([^"'\`\\s,}]+)["'\`]`, 'i');
+                    const match = rawInput.match(regex);
+                    return match ? match[1].trim() : '';
+                };
+
+                const parsedConfig = {
+                    apiKey: extractField('apiKey'),
+                    authDomain: extractField('authDomain'),
+                    databaseURL: extractField('databaseURL'),
+                    projectId: extractField('projectId'),
+                    storageBucket: extractField('storageBucket'),
+                    messagingSenderId: extractField('messagingSenderId'),
+                    appId: extractField('appId'),
+                    measurementId: extractField('measurementId')
+                };
+
+                if (!parsedConfig.databaseURL && parsedConfig.projectId) {
+                    parsedConfig.databaseURL = `https://${parsedConfig.projectId}-default-rtdb.firebaseio.com`;
+                }
+
+                Object.keys(parsedConfig).forEach(k => {
+                    if (!parsedConfig[k]) delete parsedConfig[k];
+                });
+
+                if (!parsedConfig.apiKey || !parsedConfig.databaseURL) {
+                    this.showToast('❌ Config me apiKey ya databaseURL nahi mila!');
+                    return;
+                }
+
+                const nodeId = 'node_' + Date.now();
+                set(ref(db, `storageNodes/${nodeId}`), {
+                    id: nodeId,
+                    name: name,
+                    config: parsedConfig,
+                    active: true,
+                    addedAt: Date.now()
+                }).then(() => {
+                    document.getElementById('fbNodeName').value = '';
+                    document.getElementById('fbNodeConfig').value = '';
+                    this.showToast(`✅ "${name}" (${parsedConfig.projectId || 'Node'}) Connected!`);
+                });
+            },
+
+            deleteStorageFirebaseNode(nodeId) {
+                if (confirm('Remove this Firebase storage node?')) {
+                    remove(ref(db, `storageNodes/${nodeId}`)).then(() => {
+                        this.showToast('Storage node removed.');
+                    });
+                }
+            },
+
+            renderStorageNodes() {
+                const list = document.getElementById('adminStorageNodeList');
+                if (!list) return;
+
+                const nodes = Object.values(state.storageNodes || {});
+                if (!nodes.length) {
+                    list.innerHTML = `<p style="font-size: 0.8rem; color: var(--text-muted);">No extra Firebase nodes added yet. Add one above so product images save outside Default Firebase.</p>`;
+                    return;
+                }
+
+                list.innerHTML = nodes.map(n => {
+                    const count = Object.keys(state.extraProducts[n.id] || {}).length;
+                    return `
+                        <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.3); border:1px solid var(--border-glass); padding:12px; border-radius:12px; gap:10px;">
+                            <div style="min-width:0;">
+                                <div style="font-weight:700; font-size:0.9rem; color:var(--accent-green);">
+                                    <i class="fa-solid fa-circle-check"></i> ${n.name}
+                                </div>
+                                <div style="font-size:0.75rem; color:var(--text-secondary); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                                    ${n.config.databaseURL}
+                                </div>
+                                <div style="font-size:0.72rem; color:var(--accent-gold); margin-top:2px;">
+                                    Stored Products & Images: <strong>${count}</strong>
+                                </div>
+                            </div>
+                            <button class="btn-glass" style="padding:6px 12px; font-size:0.78rem; color:var(--accent-red); flex-shrink:0;" onclick="app.deleteStorageFirebaseNode('${n.id}')">
+                                Remove
+                            </button>
+                        </div>
+                    `;
+                }).join('');
             },
 
             filterAdminProductCategory(cat) {
@@ -816,7 +1035,11 @@
                     ? `<div style="text-align:center; padding:30px; background:var(--bg-card); border:1px solid var(--border-glass); border-radius:var(--radius-md); color:var(--text-muted);">
                         <p style="font-size:0.85rem;">No products found matching your filter.</p>
                        </div>`
-                    : filtered.map(p => `
+                    : filtered.map(p => {
+                        const nodeName = p.storageNodeId && state.storageNodes[p.storageNodeId] 
+                            ? state.storageNodes[p.storageNodeId].name 
+                            : 'Default DB';
+                        return `
                         <div style="display:flex; align-items:center; justify-content:space-between; background:var(--bg-card); padding:12px; border-radius:var(--radius-md); border:1px solid var(--border-glass); gap:10px;">
                             <div style="display:flex; align-items:center; gap:12px; min-width:0;">
                                 <img src="${p.imageUrl}" style="width:45px; height:45px; border-radius:8px; object-fit:cover; flex-shrink:0;">
@@ -824,6 +1047,7 @@
                                     <div style="font-weight:700; font-size:0.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.name}</div>
                                     <div style="font-size:0.75rem; color:var(--text-muted);">
                                         <span style="color:var(--accent-purple); font-weight:600;">${p.category}</span> | ₹${p.price} | Stock: ${p.stock}
+                                        <span style="margin-left:6px; color:var(--accent-green); font-size:0.68rem;">[${nodeName}]</span>
                                     </div>
                                 </div>
                             </div>
@@ -832,7 +1056,8 @@
                                 <button class="btn-glass" style="padding:6px 12px; font-size:0.8rem; color:var(--accent-red);" onclick="app.deleteAdminProduct('${p.id}')">Delete</button>
                             </div>
                         </div>
-                    `).join('');
+                        `;
+                    }).join('');
 
                 list.innerHTML = controlsHtml + itemsHtml;
 
@@ -964,7 +1189,38 @@
                 this.renderAdminBulkTiers();
             },
 
+            renderCategorySuggestions() {
+                const datalist = document.getElementById('admCategoryDatalist');
+                const chipsBox = document.getElementById('admExistingCatChips');
+                if (!datalist || !chipsBox) return;
+
+                const catSet = new Set(['Electronics', 'Fashion', 'Deals']);
+                Object.values(state.products || {}).forEach(p => {
+                    if (p.category && p.category.trim()) {
+                        catSet.add(p.category.trim());
+                    }
+                });
+                const categories = Array.from(catSet);
+
+                datalist.innerHTML = categories.map(c => `<option value="${c.replace(/"/g, '&quot;')}">`).join('');
+
+                chipsBox.innerHTML = categories.map(c => `
+                    <button type="button" onclick="document.getElementById('admProdCategory').value='${c.replace(/'/g, "\\'")}';"
+                        style="background:rgba(168,85,247,0.12); border:1px solid rgba(168,85,247,0.35); color:#e9d5ff; font-size:0.72rem; font-weight:600; padding:4px 10px; border-radius:99px; cursor:pointer; transition:var(--transition);">
+                        + ${c}
+                    </button>
+                `).join('');
+            },
+
             openProductModal(prodId = null) {
+                if (Object.keys(storageDbs).length === 0) {
+                    this.showToast('⚠️ Pehle "Multi-Firebase Storage" tab me Extra Firebase add karein!');
+                    this.switchAdminTab('storageNodes');
+                    return;
+                }
+
+                this.renderCategorySuggestions();
+
                 document.getElementById('adminProductModalTitle').innerText = prodId ? 'Edit Product' : 'Add New Product';
                 document.getElementById('admProdId').value = prodId || '';
                 document.getElementById('admProdUrlInput').value = '';
@@ -1028,6 +1284,22 @@
                     return;
                 }
 
+                const availableNodeIds = Object.keys(storageDbs);
+                if (availableNodeIds.length === 0) {
+                    this.showToast('⚠️ No Extra Storage Firebase connected!');
+                    return;
+                }
+
+                // Choose existing node if editing, otherwise pick node with fewest products (Load Balancing)
+                let targetNodeId = state.products[id]?.storageNodeId;
+                if (!targetNodeId || !storageDbs[targetNodeId]) {
+                    targetNodeId = availableNodeIds.reduce((minId, currId) => {
+                        const minCount = Object.keys(state.extraProducts[minId] || {}).length;
+                        const currCount = Object.keys(state.extraProducts[currId] || {}).length;
+                        return currCount < minCount ? currId : minId;
+                    }, availableNodeIds[0]);
+                }
+
                 const imageUrl = this.adminTempImages[0];
                 const gallery = [...this.adminTempImages];
                 const bulkTiers = [...this.adminTempTiers]
@@ -1035,17 +1307,31 @@
                     .sort((a, b) => a.qty - b.qty);
 
                 const payload = {
-                    id, name, category, price, originalPrice, stock, bulkTiers, imageUrl, gallery, description
+                    id, name, category, price, originalPrice, stock, bulkTiers, imageUrl, gallery, description,
+                    storageNodeId: targetNodeId
                 };
 
-                set(ref(db, `products/${id}`), payload).then(() => {
-                    this.showToast('Product & quantity tiers saved to Firebase!');
+                // Save full product & heavy images ONLY in Extra Storage Firebase
+                set(ref(storageDbs[targetNodeId], `products/${id}`), payload).then(() => {
+                    // Keep only lightweight pointer in Default Firebase
+                    set(ref(db, `products/${id}`), {
+                        id,
+                        _isPointer: true,
+                        storageNodeId: targetNodeId
+                    });
+
+                    const nodeName = state.storageNodes[targetNodeId]?.name || targetNodeId;
+                    this.showToast(`✅ Saved in ${nodeName} (Multi-Firebase Storage)!`);
                     this.closeModal('adminProductModal');
                 });
             },
 
             deleteAdminProduct(id) {
                 if (confirm('Delete this product permanently from the database?')) {
+                    const nodeId = state.products[id]?.storageNodeId;
+                    if (nodeId && storageDbs[nodeId]) {
+                        remove(ref(storageDbs[nodeId], `products/${id}`));
+                    }
                     remove(ref(db, `products/${id}`)).then(() => {
                         this.showToast('Product removed.');
                     });
@@ -1331,129 +1617,9 @@ ${itemsSummary}`;
                     telegram: document.getElementById('settingTelegram').value.trim()
                 };
 
-                                update(ref(db, 'settings'), payload).then(() => {
+                update(ref(db, 'settings'), payload).then(() => {
                     this.showToast('Store settings saved successfully!');
                 });
-            },
-
-            updateChatBadge() {
-                const badge = document.getElementById('unreadChatBadge');
-                if (!badge) return;
-                const hasUnread = Object.values(state.chats || {}).some(c => c.unreadByAdmin);
-                badge.style.display = hasUnread ? 'inline-block' : 'none';
-            },
-
-            renderAdminChatList() {
-                const list = document.getElementById('adminChatThreadList');
-                if (!list) return;
-
-                const threads = Object.values(state.chats || {}).sort((a, b) => (b.lastUpdated || 0) - (a.lastUpdated || 0));
-                if (threads.length === 0) {
-                    list.innerHTML = `<p style="font-size:0.8rem; color:var(--text-muted);">No customer messages yet.</p>`;
-                    return;
-                }
-
-                list.innerHTML = threads.map(chat => {
-                    const isSelected = state.activeChatId === chat.chatId;
-                    return `
-                        <div onclick="app.selectAdminChat('${chat.chatId}')" style="padding: 10px 12px; border-radius: 12px; cursor: pointer; border: 1px solid ${isSelected ? 'var(--accent-purple)' : 'var(--border-glass)'}; background: ${isSelected ? 'rgba(168,85,247,0.15)' : 'rgba(255,255,255,0.02)'}; transition: var(--transition);">
-                            <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <strong style="font-size: 0.85rem;">${chat.customerName || 'Customer'}</strong>
-                                ${chat.unreadByAdmin ? `<span style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent-green);"></span>` : ''}
-                            </div>
-                            <div style="font-size: 0.72rem; color: var(--accent-gold); margin-top: 2px;">${chat.phone || ''}</div>
-                            <div style="font-size: 0.78rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px;">
-                                ${chat.lastMessage || ''}
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            },
-
-            selectAdminChat(chatId) {
-                state.activeChatId = chatId;
-                update(ref(db, `supportChats/${chatId}`), { unreadByAdmin: false });
-                this.renderAdminChatList();
-                this.renderAdminActiveChat();
-            },
-
-            renderAdminActiveChat() {
-                const box = document.getElementById('adminActiveChatBox');
-                if (!box || !state.activeChatId || !state.chats[state.activeChatId]) return;
-
-                const chat = state.chats[state.activeChatId];
-                const msgs = Object.values(chat.messages || {}).sort((a, b) => a.timestamp - b.timestamp);
-
-                box.innerHTML = `
-                    <div style="padding: 12px 16px; background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--border-glass); display: flex; justify-content: space-between; align-items: center;">
-                        <div>
-                            <h4 style="font-size: 0.95rem; font-weight: 800;">${chat.customerName || 'Customer'}</h4>
-                            <span style="font-size: 0.75rem; color: var(--text-secondary);">${chat.phone || chat.chatId}</span>
-                        </div>
-                        <button class="btn-glass" style="padding: 5px 10px; font-size: 0.75rem; color: var(--accent-red);" onclick="app.deleteAdminChat('${chat.chatId}')">
-                            <i class="fa-solid fa-trash"></i> Clear Chat
-                        </button>
-                    </div>
-
-                    <div id="adminChatMsgScroll" style="flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px;">
-                        ${msgs.map(m => {
-                            const isAdmin = m.sender === 'admin';
-                            const time = new Date(m.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                            return `
-                                <div style="align-self: ${isAdmin ? 'flex-end' : 'flex-start'}; max-width: 75%; background: ${isAdmin ? 'var(--primary-gradient)' : 'rgba(255,255,255,0.08)'}; color: #fff; padding: 9px 14px; border-radius: ${isAdmin ? '16px 16px 4px 16px' : '16px 16px 16px 4px'}; font-size: 0.85rem;">
-                                    <div>${m.text}</div>
-                                    <div style="font-size: 0.65rem; opacity: 0.75; text-align: right; margin-top: 3px;">${time}</div>
-                                </div>
-                            `;
-                        }).join('')}
-                    </div>
-
-                    <form onsubmit="event.preventDefault(); app.sendAdminChatReply();" style="padding: 12px; border-top: 1px solid var(--border-glass); display: flex; gap: 8px; background: rgba(15,23,42,0.9);">
-                        <input type="text" id="adminChatReplyInput" class="form-control" placeholder="Write a reply to customer..." style="border-radius: 99px;" autocomplete="off" required>
-                        <button type="submit" class="btn-gradient" style="padding: 0 18px; border-radius: 99px;">
-                            <i class="fa-solid fa-paper-plane"></i> Send
-                        </button>
-                    </form>
-                `;
-
-                const scrollBox = document.getElementById('adminChatMsgScroll');
-                if (scrollBox) scrollBox.scrollTop = scrollBox.scrollHeight;
-            },
-
-            sendAdminChatReply() {
-                const input = document.getElementById('adminChatReplyInput');
-                const text = input.value.trim();
-                if (!text || !state.activeChatId) return;
-
-                const chatId = state.activeChatId;
-                update(ref(db, `supportChats/${chatId}`), {
-                    lastMessage: 'Admin: ' + text,
-                    lastUpdated: Date.now(),
-                    unreadByAdmin: false
-                });
-
-                const msgRef = push(ref(db, `supportChats/${chatId}/messages`));
-                set(msgRef, {
-                    sender: 'admin',
-                    text: text,
-                    timestamp: Date.now()
-                }).then(() => {
-                    input.value = '';
-                });
-            },
-
-            deleteAdminChat(chatId) {
-                if (confirm('Delete this customer conversation permanently?')) {
-                    remove(ref(db, `supportChats/${chatId}`)).then(() => {
-                        state.activeChatId = null;
-                        document.getElementById('adminActiveChatBox').innerHTML = `<div style="margin:auto; text-align:center; color:var(--text-muted); padding:20px;"><p style="font-size:0.85rem;">Chat deleted. Select another conversation.</p></div>`;
-                        this.showToast('Chat thread deleted.');
-                    });
-                }
-            },
-
-            openModal(modalId) {
-
             },
 
             updateChatBadge() {
@@ -1709,4 +1875,4 @@ ${itemsSummary}`;
         window.addEventListener('DOMContentLoaded', () => app.init());
     </script>
 </body>
-</html>
+    </html>
