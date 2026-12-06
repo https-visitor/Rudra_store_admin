@@ -748,6 +748,25 @@
                         <label>Telegram Username / Link</label>
                         <input type="text" id="settingTelegram" class="form-control" placeholder="apex_support">
                     </div>
+
+                    <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border-glass);">
+                        <h4 style="font-size:0.9rem; color:var(--accent-purple); margin-bottom:10px;">
+                            <i class="fa-solid fa-user-shield"></i> User Menu Admin Button Settings
+                        </h4>
+                        <div class="form-group">
+                            <label>Admin Button Text (Name)</label>
+                            <input type="text" id="settingAdminBtnText" class="form-control" placeholder="e.g. Admin Panel">
+                        </div>
+                        <div class="form-group">
+                            <label>Admin Button URL / Link</label>
+                            <input type="text" id="settingAdminBtnLink" class="form-control" placeholder="e.g. admin.html or https://...">
+                        </div>
+                        <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+                            <input type="checkbox" id="settingShowAdminBtn" style="width:18px; height:18px; accent-color:var(--accent-purple); cursor:pointer;" checked>
+                            <label for="settingShowAdminBtn" style="margin:0; cursor:pointer;">Show Admin Button in User Menu</label>
+                        </div>
+                    </div>
+
                     <button class="btn-gradient" style="width:100%; padding:11px; margin-top:8px;" onclick="app.saveStoreSettings()">Save Settings</button>
                 </div>
             </div>
@@ -2100,6 +2119,9 @@ ${itemsSummary}`;
                 document.getElementById('settingWhatsapp').value = s.whatsapp || '';
                 document.getElementById('settingGmail').value = s.gmail || '';
                 document.getElementById('settingTelegram').value = s.telegram || '';
+                document.getElementById('settingAdminBtnText').value = s.adminBtnText || 'Admin Panel';
+                document.getElementById('settingAdminBtnLink').value = s.adminBtnLink || 'admin.html';
+                document.getElementById('settingShowAdminBtn').checked = s.showAdminBtn !== false;
             },
 
             saveStoreSettings() {
@@ -2108,11 +2130,14 @@ ${itemsSummary}`;
                     bannerText: document.getElementById('settingBannerText').value.trim(),
                     whatsapp: document.getElementById('settingWhatsapp').value.trim(),
                     gmail: document.getElementById('settingGmail').value.trim(),
-                    telegram: document.getElementById('settingTelegram').value.trim()
+                    telegram: document.getElementById('settingTelegram').value.trim(),
+                    adminBtnText: document.getElementById('settingAdminBtnText').value.trim() || 'Admin Panel',
+                    adminBtnLink: document.getElementById('settingAdminBtnLink').value.trim() || 'admin.html',
+                    showAdminBtn: document.getElementById('settingShowAdminBtn').checked
                 };
 
                 update(ref(db, 'settings'), payload).then(() => {
-                    this.showToast('Store settings saved successfully!');
+                    this.showToast('Store & Admin Button settings saved!');
                 });
             },
 
@@ -2360,4 +2385,4 @@ ${itemsSummary}`;
         window.addEventListener('DOMContentLoaded', () => app.init());
     </script>
 </body>
-    </html>
+</html>
