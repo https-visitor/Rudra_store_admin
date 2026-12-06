@@ -14,7 +14,7 @@
     <style>
         :root {
             --bg-main: #0b0f19;
-            --bg-card: rgba(18, 24, 38, 0.7);
+            --bg-card: rgba(18, 24, 38, 0.75);
             --bg-glass: rgba(255, 255, 255, 0.04);
             --border-glass: rgba(255, 255, 255, 0.08);
             --border-glass-glow: rgba(168, 85, 247, 0.35);
@@ -121,10 +121,10 @@
             position: sticky;
             top: 0;
             z-index: 100;
-            background: rgba(11, 15, 25, 0.85);
+            background: rgba(11, 15, 25, 0.88);
             backdrop-filter: blur(16px);
             border-bottom: 1px solid var(--border-glass);
-            padding: 14px 20px;
+            padding: 12px 18px;
         }
         .nav-container {
             max-width: 1300px;
@@ -132,53 +132,113 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 16px;
+            gap: 12px;
         }
         .logo {
-            font-size: 1.3rem;
+            font-size: 1.25rem;
             font-weight: 800;
             display: flex;
             align-items: center;
             gap: 8px;
         }
+        .icon-btn {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-glass);
+            color: var(--text-primary);
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .icon-btn:hover {
+            border-color: var(--accent-purple);
+            color: var(--accent-purple);
+        }
+
+        /* Left Side Navigation Drawer */
+        .side-nav-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(6px);
+            z-index: 1050;
+            visibility: hidden;
+            opacity: 0;
+            transition: var(--transition);
+        }
+        .side-nav-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+        .side-nav-drawer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 285px;
+            max-width: 82vw;
+            height: 100%;
+            background: #0f172a;
+            border-right: 1px solid var(--border-glass);
+            z-index: 1051;
+            display: flex;
+            flex-direction: column;
+            transform: translateX(-100%);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .side-nav-overlay.active .side-nav-drawer {
+            transform: translateX(0);
+        }
+        .nav-menu-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 15px;
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid transparent;
+            background: transparent;
+            width: 100%;
+            text-align: left;
+        }
+        .nav-menu-item:hover, .nav-menu-item.active {
+            background: rgba(168, 85, 247, 0.16);
+            border-color: rgba(168, 85, 247, 0.4);
+            color: #fff;
+        }
+        .nav-menu-item .left-part {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+        .nav-menu-item i {
+            width: 20px;
+            text-align: center;
+            color: var(--accent-purple);
+            font-size: 0.98rem;
+        }
 
         .main-container {
             max-width: 1300px;
             width: 100%;
-            margin: 24px auto;
-            padding: 0 20px 60px;
+            margin: 20px auto;
+            padding: 0 16px 60px;
             flex: 1;
-        }
-
-        .admin-nav {
-            display: flex;
-            gap: 12px;
-            margin-bottom: 24px;
-            overflow-x: auto;
-            border-bottom: 1px solid var(--border-glass);
-            padding-bottom: 12px;
-        }
-        .admin-tab {
-            padding: 8px 16px;
-            background: transparent;
-            border: none;
-            color: var(--text-secondary);
-            font-weight: 600;
-            cursor: pointer;
-            border-radius: 8px;
-            white-space: nowrap;
-            transition: var(--transition);
-        }
-        .admin-tab.active {
-            background: rgba(255, 255, 255, 0.08);
-            color: var(--accent-purple);
         }
 
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 14px;
-            margin-bottom: 24px;
+            gap: 12px;
+            margin-bottom: 20px;
         }
         @media(min-width: 768px) {
             .stats-grid { grid-template-columns: repeat(4, 1fr); }
@@ -187,13 +247,62 @@
         .stat-card {
             background: var(--bg-card);
             border: 1px solid var(--border-glass);
-            padding: 16px;
+            padding: 15px;
             border-radius: var(--radius-md);
         }
         .stat-value {
-            font-size: 1.5rem;
+            font-size: 1.45rem;
             font-weight: 800;
-            margin-top: 6px;
+            margin-top: 5px;
+        }
+
+        /* Bulk Action Sticky Bar */
+        .bulk-action-bar {
+            position: sticky;
+            top: 68px;
+            z-index: 90;
+            background: linear-gradient(135deg, rgba(30, 27, 75, 0.96), rgba(49, 16, 66, 0.96));
+            border: 1px solid var(--accent-purple);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(12px);
+        }
+        .bulk-action-bar.visible {
+            display: flex;
+            animation: slideDownBar 0.22s ease;
+        }
+        @keyframes slideDownBar {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Product Select Checkbox */
+        .prod-select-checkbox {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--accent-purple);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .admin-prod-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-card);
+            padding: 12px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-glass);
+            gap: 10px;
+            transition: var(--transition);
+        }
+        .admin-prod-row.selected {
+            border-color: var(--accent-purple);
+            background: rgba(168, 85, 247, 0.12);
         }
 
         /* Modal */
@@ -253,7 +362,7 @@
         }
         .form-control {
             width: 100%;
-            background: rgba(255, 255, 255, 0.04);
+            background: #162033;
             border: 1px solid var(--border-glass);
             border-radius: 10px;
             padding: 10px 14px;
@@ -262,9 +371,13 @@
             outline: none;
             transition: var(--transition);
         }
+        .form-control option {
+            background: #0f172a;
+            color: #fff;
+        }
         .form-control:focus {
             border-color: var(--accent-purple);
-            background: rgba(255, 255, 255, 0.07);
+            background: #1c2841;
         }
         textarea.form-control { resize: vertical; min-height: 70px; }
 
@@ -324,19 +437,75 @@
 
     <!-- Authenticated Admin Dashboard Wrapper -->
     <div id="adminDashboardWrapper" style="display:none;">
+        
+        <!-- Left Side Navigation Drawer (All Admin Features Inside Menu Button) -->
+        <div class="side-nav-overlay" id="adminSideNavOverlay" onclick="if(event.target===this) app.toggleAdminMenu(false)">
+            <div class="side-nav-drawer">
+                <div style="padding: 18px 20px; border-bottom: 1px solid var(--border-glass); display:flex; align-items:center; justify-content:space-between;">
+                    <div style="display:flex; align-items:center; gap:8px; font-weight:800; font-size:1.15rem;">
+                        <i class="fa-solid fa-shield-halved gradient-text"></i>
+                        <span class="gradient-text">ADMIN MENU</span>
+                    </div>
+                    <button class="btn-glass" style="width:32px; height:32px; border-radius:50%;" onclick="app.toggleAdminMenu(false)">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div style="padding: 14px; display:flex; flex-direction:column; gap:6px; flex:1; overflow-y:auto;">
+                    <button class="nav-menu-item active" data-menu-tab="products" onclick="app.switchAdminTab('products'); app.toggleAdminMenu(false);">
+                        <span class="left-part"><i class="fa-solid fa-boxes-stacked"></i> Products & Bulk Actions</span>
+                    </button>
+
+                    <button class="nav-menu-item" data-menu-tab="orders" onclick="app.switchAdminTab('orders'); app.toggleAdminMenu(false);">
+                        <span class="left-part"><i class="fa-solid fa-truck-fast"></i> Customer Orders</span>
+                    </button>
+
+                    <button class="nav-menu-item" data-menu-tab="reviews" onclick="app.switchAdminTab('reviews'); app.toggleAdminMenu(false);">
+                        <span class="left-part"><i class="fa-solid fa-star-half-stroke"></i> Reviews & Moderation</span>
+                    </button>
+
+                    <button class="nav-menu-item" data-menu-tab="chats" onclick="app.switchAdminTab('chats'); app.toggleAdminMenu(false);">
+                        <span class="left-part"><i class="fa-solid fa-comments"></i> Live Customer Chats</span>
+                        <span id="unreadChatBadge" style="display:none; background:var(--accent-red); color:#fff; font-size:0.65rem; padding:2px 7px; border-radius:99px;">NEW</span>
+                    </button>
+
+                    <button class="nav-menu-item" data-menu-tab="codeEditor" onclick="app.switchAdminTab('codeEditor'); app.toggleAdminMenu(false);">
+                        <span class="left-part"><i class="fa-solid fa-code"></i> Find & Replace Code</span>
+                    </button>
+
+                    <button class="nav-menu-item" data-menu-tab="storageNodes" onclick="app.switchAdminTab('storageNodes'); app.toggleAdminMenu(false);">
+                        <span class="left-part"><i class="fa-solid fa-database"></i> Multi-Firebase Storage</span>
+                    </button>
+
+                    <button class="nav-menu-item" data-menu-tab="supportSettings" onclick="app.switchAdminTab('supportSettings'); app.toggleAdminMenu(false);">
+                        <span class="left-part"><i class="fa-solid fa-gear"></i> Store & Support Settings</span>
+                    </button>
+                </div>
+
+                <div style="padding: 14px; border-top: 1px solid var(--border-glass);">
+                    <button class="nav-menu-item" style="color:var(--accent-red); border-color:rgba(239,68,68,0.3);" onclick="app.logoutAdmin()">
+                        <span class="left-part"><i class="fa-solid fa-right-from-bracket" style="color:var(--accent-red);"></i> Lock / Logout Admin</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sticky Top Header with Left Menu Button -->
         <header>
             <div class="nav-container">
-                <div class="logo">
-                    <i class="fa-solid fa-shield-halved gradient-text"></i>
-                    <span id="adminHeaderTitle" class="gradient-text">RUDRA ADMIN</span>
-                </div>
                 <div style="display:flex; align-items:center; gap:10px;">
-                    <span style="font-size:0.75rem; color:var(--accent-green); background:rgba(16,185,129,0.12); padding:5px 10px; border-radius:99px; font-weight:700;">
-                        <i class="fa-solid fa-circle" style="font-size:7px;"></i> Live Multi-Sync
-                    </span>
-                    <button class="btn-glass" style="padding:7px 14px; font-size:0.82rem; color:var(--accent-red);" onclick="app.logoutAdmin()">
-                        <i class="fa-solid fa-right-from-bracket"></i> Lock / Logout
+                    <button class="icon-btn" onclick="app.toggleAdminMenu(true)" title="Open Admin Menu">
+                        <i class="fa-solid fa-bars"></i>
                     </button>
+                    <div class="logo">
+                        <i class="fa-solid fa-shield-halved gradient-text"></i>
+                        <span id="adminHeaderTitle" class="gradient-text">RUDRA ADMIN</span>
+                    </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span id="activeSectionChip" style="font-size:0.75rem; color:var(--accent-purple); background:rgba(168,85,247,0.14); border:1px solid rgba(168,85,247,0.35); padding:5px 10px; border-radius:99px; font-weight:700;">
+                        Products
+                    </span>
                 </div>
             </div>
         </header>
@@ -356,38 +525,71 @@
                     <div class="stat-value" style="color:var(--accent-gold);" id="adminPendingOrders">0</div>
                 </div>
                 <div class="stat-card">
-                    <div style="font-size:0.8rem; color:var(--text-muted);">Active Products</div>
+                    <div style="font-size:0.8rem; color:var(--text-muted);">Loaded Products</div>
                     <div class="stat-value" style="color:var(--accent-purple);" id="adminActiveProducts">0</div>
                 </div>
             </div>
 
-            <div class="admin-nav">
-                <button class="admin-tab active" data-tab="products" onclick="app.switchAdminTab('products')">Products</button>
-                <button class="admin-tab" data-tab="orders" onclick="app.switchAdminTab('orders')">Orders</button>
-                <button class="admin-tab" data-tab="reviews" onclick="app.switchAdminTab('reviews')">Reviews & Moderation</button>
-                <button class="admin-tab" data-tab="chats" onclick="app.switchAdminTab('chats')">
-                    Live Chats <span id="unreadChatBadge" style="display:none; background:var(--accent-red); color:#fff; font-size:0.65rem; padding:1px 6px; border-radius:99px; margin-left:4px;">NEW</span>
-                </button>
-                <button class="admin-tab" data-tab="codeEditor" onclick="app.switchAdminTab('codeEditor')">
-                    <i class="fa-solid fa-code"></i> Find & Replace Code
-                </button>
-                <button class="admin-tab" data-tab="storageNodes" onclick="app.switchAdminTab('storageNodes')">
-                    <i class="fa-solid fa-database"></i> Multi-Firebase Storage
-                </button>
-                <button class="admin-tab" data-tab="supportSettings" onclick="app.switchAdminTab('supportSettings')">Store & Support Settings</button>
-            </div>
-
-            <!-- Tab: Product Management -->
+            <!-- Tab: Product Management (With Scroll Batch Loader + Multi-Select Bulk Actions) -->
             <div id="adminTabProducts">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
-                    <div id="storageStatusBanner" style="font-size:0.8rem; color:var(--text-secondary);">
-                        <i class="fa-solid fa-server" style="color:var(--accent-purple);"></i> Storage Nodes Connected: <strong id="connectedNodesCount" style="color:#fff;">0</strong>
+                    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                        <label style="display:flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:700; cursor:pointer; background:var(--bg-glass); border:1px solid var(--border-glass); padding:7px 12px; border-radius:10px;">
+                            <input type="checkbox" id="selectAllLoadedCheckbox" class="prod-select-checkbox" onchange="app.toggleSelectAllLoaded(this.checked)">
+                            <span>Select All</span>
+                        </label>
+                        <div style="font-size:0.78rem; color:var(--text-secondary);">
+                            <i class="fa-solid fa-server" style="color:var(--accent-purple);"></i> Nodes: <strong id="connectedNodesCount" style="color:#fff;">0</strong>
+                        </div>
                     </div>
                     <button class="btn-gradient" style="padding:9px 18px; font-size:0.85rem;" onclick="app.openProductModal()">
                         <i class="fa-solid fa-plus"></i> Add Product
                     </button>
                 </div>
+
+                <!-- Bulk Action Bar (Appears when 1 or more products are selected) -->
+                <div class="bulk-action-bar" id="bulkActionBar">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <span style="font-size:0.88rem; font-weight:800; color:#fff;">
+                            <i class="fa-solid fa-circle-check" style="color:var(--accent-green);"></i>
+                            <span id="selectedProdCount">0</span> Product(s) Selected
+                        </span>
+                        <button class="btn-glass" style="padding:4px 10px; font-size:0.75rem;" onclick="app.clearProductSelection()">
+                            Clear Selection
+                        </button>
+                    </div>
+
+                    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                        <button class="btn-glass" style="padding:8px 12px; font-size:0.8rem; color:var(--accent-red); border-color:rgba(239,68,68,0.45); font-weight:700;" onclick="app.bulkDeleteSelected()">
+                            <i class="fa-solid fa-trash-can"></i> Delete Selected
+                        </button>
+
+                        <button class="btn-glass" style="padding:8px 12px; font-size:0.8rem; color:var(--accent-gold); border-color:rgba(245,158,11,0.45); font-weight:700;" onclick="app.bulkOutOfStockSelected()">
+                            <i class="fa-solid fa-ban"></i> Out of Stock
+                        </button>
+
+                        <!-- Switch Selected Products to Another Firebase Node -->
+                        <div style="display:flex; gap:6px; flex:1; min-width:230px;">
+                            <select id="bulkTargetFirebaseSelect" class="form-control" style="padding:7px 10px; font-size:0.8rem;">
+                                <option value="">-- Select Target Firebase --</option>
+                            </select>
+                            <button class="btn-gradient" style="padding:8px 14px; font-size:0.8rem; white-space:nowrap;" onclick="app.bulkSwitchFirebaseSelected()">
+                                <i class="fa-solid fa-right-left"></i> Switch Firebase
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search & Category Filter Controls -->
+                <div id="adminProductControls"></div>
+
+                <!-- Products List (Streamed 4-by-4 on Scroll) -->
                 <div id="adminProductList" style="display:flex; flex-direction:column; gap:10px;"></div>
+
+                <!-- Scroll Sentinel for Loading Next 4 Products -->
+                <div id="adminScrollSentinel" style="text-align:center; padding:22px 10px; color:var(--text-secondary); font-size:0.82rem; font-weight:600;">
+                    <i class="fa-solid fa-spinner fa-spin" style="color:var(--accent-purple);"></i> Loading products...
+                </div>
             </div>
 
             <!-- Tab: Orders Management -->
@@ -430,7 +632,7 @@
                             <i class="fa-solid fa-wand-magic-sparkles gradient-text"></i> User Panel Live Find & Replace
                         </h3>
                         <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 16px;">
-                            User Panel (<code>index.html</code>) ke kisi bhi text, HTML tag, ya button code ko find karke live replace karein.
+                            User Panel ke kisi bhi text, HTML tag, ya button code ko find karke live replace karein.
                         </p>
 
                         <input type="hidden" id="patchEditId">
@@ -438,7 +640,7 @@
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
                             <div class="form-group">
                                 <label>Rule Name / Label *</label>
-                                <input type="text" id="patchTitle" class="form-control" placeholder="e.g. Change Banner Offer / Custom Badge">
+                                <input type="text" id="patchTitle" class="form-control" placeholder="e.g. Change Banner Offer">
                             </div>
                             <div class="form-group">
                                 <label>Patch Mode</label>
@@ -488,7 +690,7 @@
                             <i class="fa-solid fa-server gradient-text"></i> Add Extra Firebase for Product & Image Storage
                         </h3>
                         <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 16px;">
-                            All User Data (Orders, Reviews, Chats) Default Firebase me save hoga, jabki Products aur Images in Extra Firebase databases me distribute hokar save honge.
+                            All User Data (Orders, Reviews, Chats) Default Firebase me save hoga, jabki Products aur Images in Extra Firebase databases me save honge.
                         </p>
 
                         <div class="form-group">
@@ -497,7 +699,7 @@
                         </div>
 
                         <div class="form-group">
-                            <label>Firebase Config JSON / Object *</label>
+                            <label>Firebase Config JSON / JS Snippet *</label>
                             <textarea id="fbNodeConfig" class="form-control" rows="6" style="font-family: monospace; font-size: 0.8rem;" placeholder='{
   "apiKey": "AIzaSy...",
   "authDomain": "your-app.firebaseapp.com",
@@ -578,9 +780,15 @@
                     <input type="number" id="admProdOrigPrice" class="form-control">
                 </div>
             </div>
-            <div class="form-group">
-                <label>Stock Count *</label>
-                <input type="number" id="admProdStock" class="form-control" value="10">
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                <div class="form-group">
+                    <label>Stock Count *</label>
+                    <input type="number" id="admProdStock" class="form-control" value="10">
+                </div>
+                <div class="form-group">
+                    <label>Save in Firebase Node *</label>
+                    <select id="admProdTargetNode" class="form-control"></select>
+                </div>
             </div>
 
             <!-- Multi-Tier Quantity Rupees Discount Section -->
@@ -601,7 +809,7 @@
             </div>
 
             <div class="form-group">
-                <label>Product Images (Saved to Extra Storage Firebase) *</label>
+                <label>Product Images (Saved to Selected Storage Firebase) *</label>
                 <div style="display:flex; gap:8px; margin-bottom:8px;">
                     <label class="btn-glass" style="flex:1; padding:9px 12px; font-size:0.8rem; cursor:pointer; border:1px dashed var(--accent-purple); color:#fff; margin:0;">
                         <i class="fa-solid fa-cloud-arrow-up" style="color:var(--accent-purple);"></i> Upload Photos
@@ -635,7 +843,7 @@
     <!-- Firebase v10 Modular SDK -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";
-        import { getDatabase, ref, set, update, remove, onValue, push } 
+        import { getDatabase, ref, set, update, remove, onValue, push, query, orderByKey, startAfter, limitToFirst, get } 
                from "https://www.gstatic.com/firebasejs/10.9.0/firebase-database.js";
 
         // Default Firebase (Stores User Data, Orders, Chats, Reviews, Settings & Storage Node Configs)
@@ -655,12 +863,9 @@
         // Multiple Storage Firebase Instances Manager
         const storageApps = {};
         const storageDbs = {};
-        const storageListeners = {};
 
         window.state = {
             products: {},
-            productIndexes: {},
-            extraProducts: {},
             storageNodes: {},
             orders: {},
             reviews: {},
@@ -686,12 +891,24 @@
         const app = {
             adminTempImages: [],
             adminTempTiers: [],
+            selectedProductIds: new Set(),
+
+            // Stream Batch Loader State (4 products per scroll batch)
+            batchSize: 4,
+            isFetchingBatch: false,
+            allSourcesExhausted: false,
+            productSources: [],
 
             init() {
                 if (state.isAdmin) {
                     this.unlockDashboardUI();
                 }
                 this.setupRealtimeListeners();
+                this.initAdminScrollObserver();
+            },
+
+            toggleAdminMenu(open) {
+                document.getElementById('adminSideNavOverlay').classList.toggle('active', open);
             },
 
             verifyAdminPin() {
@@ -711,6 +928,7 @@
                 document.getElementById('adminLoginScreen').style.display = 'none';
                 document.getElementById('adminDashboardWrapper').style.display = 'block';
                 this.updateStats();
+                this.renderAdminProductControls();
                 this.renderAdminProducts();
                 this.renderAdminOrders();
                 this.renderAdminReviews();
@@ -728,24 +946,305 @@
                 this.showToast('🔒 Admin Panel Locked');
             },
 
-            rebuildMergedProducts() {
-                const merged = {};
-                Object.entries(state.productIndexes || {}).forEach(([id, val]) => {
-                    if (val && !val._isPointer) {
-                        merged[id] = val;
-                    }
-                });
-                Object.values(state.extraProducts || {}).forEach(nodeProds => {
-                    Object.entries(nodeProds || {}).forEach(([id, prod]) => {
-                        merged[id] = prod;
-                    });
-                });
-                state.products = merged;
-                if (state.isAdmin) {
-                    this.renderAdminProducts();
-                    this.renderStorageNodes();
+            matchesAdminFilter(p) {
+                if (!p || p._isPointer) return false;
+                if (state.adminProductCategory !== 'All' && (p.category || '').trim() !== state.adminProductCategory) {
+                    return false;
                 }
+                if (state.adminProductSearch && state.adminProductSearch.trim()) {
+                    const q = state.adminProductSearch.toLowerCase().trim();
+                    const matchName = p.name && p.name.toLowerCase().includes(q);
+                    const matchCat = p.category && p.category.toLowerCase().includes(q);
+                    const matchPrice = String(p.price).includes(q);
+                    if (!matchName && !matchCat && !matchPrice) return false;
+                }
+                return true;
+            },
+
+            createAdminProductRow(p) {
+                const isSelected = this.selectedProductIds.has(p.id);
+                const nodeName = p.storageNodeId && state.storageNodes[p.storageNodeId]
+                    ? state.storageNodes[p.storageNodeId].name
+                    : 'Default DB';
+                const inStock = Number(p.stock) > 0;
+
+                const row = document.createElement('div');
+                row.className = `admin-prod-row ${isSelected ? 'selected' : ''}`;
+                row.id = 'adm-prod-row-' + p.id;
+                row.innerHTML = `
+                    <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+                        <input type="checkbox" class="prod-select-checkbox" ${isSelected ? 'checked' : ''} onchange="app.toggleSingleProductSelect('${p.id}', this.checked)">
+                        <img src="${p.imageUrl || 'https://via.placeholder.com/50'}" loading="lazy" style="width:46px; height:46px; border-radius:8px; object-fit:cover; flex-shrink:0; background:#111;">
+                        <div style="min-width:0;">
+                            <div style="font-weight:700; font-size:0.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.name}</div>
+                            <div style="font-size:0.75rem; color:var(--text-muted); display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:2px;">
+                                <span style="color:var(--accent-purple); font-weight:600;">${p.category}</span>
+                                <span>| ₹${p.price}</span>
+                                <span style="color:${inStock ? 'var(--accent-green)' : 'var(--accent-red)'}; font-weight:700;">| ${inStock ? 'Stock: ' + p.stock : 'Out of Stock'}</span>
+                                <span style="background:rgba(16,185,129,0.14); color:var(--accent-green); padding:1px 7px; border-radius:99px; font-size:0.68rem; font-weight:700;">
+                                    <i class="fa-solid fa-database"></i> ${nodeName}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:6px; flex-shrink:0;">
+                        <button class="btn-glass" style="padding:6px 11px; font-size:0.78rem;" onclick="app.editAdminProduct('${p.id}')">Edit</button>
+                        <button class="btn-glass" style="padding:6px 11px; font-size:0.78rem; color:var(--accent-red);" onclick="app.deleteAdminProduct('${p.id}')">Delete</button>
+                    </div>
+                `;
+                return row;
+            },
+
+            // Download hote hi turant 1-1 product Admin screen par show karein
+            upsertAdminSingleProduct(id, prod) {
+                if (!prod || prod._isPointer) return;
+                prod.id = id;
+                state.products[id] = prod;
                 this.updateStats();
+                this.renderAdminProductControls();
+
+                const list = document.getElementById('adminProductList');
+                if (!list) return;
+
+                const existingRow = document.getElementById('adm-prod-row-' + id);
+                if (!this.matchesAdminFilter(prod)) {
+                    if (existingRow) existingRow.remove();
+                    return;
+                }
+
+                const newRow = this.createAdminProductRow(prod);
+                if (existingRow) {
+                    existingRow.replaceWith(newRow);
+                } else {
+                    list.appendChild(newRow);
+                }
+            },
+
+            // Ek bar me sirf 4 products download karein, aur 1-1 product turant screen par dikhayein
+            async loadNextAdminProductBatch() {
+                if (this.isFetchingBatch || this.allSourcesExhausted) return;
+                this.isFetchingBatch = true;
+
+                const sentinel = document.getElementById('adminScrollSentinel');
+                if (sentinel) {
+                    sentinel.innerHTML = `<i class="fa-solid fa-spinner fa-spin" style="color:var(--accent-purple);"></i> Loading 4 products...`;
+                }
+
+                let fetchedInBatch = 0;
+
+                for (const src of this.productSources) {
+                    if (src.done) continue;
+                    const needed = this.batchSize - fetchedInBatch;
+                    if (needed <= 0) break;
+
+                    try {
+                        const q = src.lastKey
+                            ? query(src.dbRef, orderByKey(), startAfter(src.lastKey), limitToFirst(needed))
+                            : query(src.dbRef, orderByKey(), limitToFirst(needed));
+
+                        const snap = await get(q);
+                        if (!snap.exists()) {
+                            src.done = true;
+                            continue;
+                        }
+
+                        const items = [];
+                        snap.forEach(childSnap => {
+                            items.push({ key: childSnap.key, val: childSnap.val() });
+                        });
+
+                        if (items.length < needed) {
+                            src.done = true;
+                        }
+
+                        for (const item of items) {
+                            src.lastKey = item.key;
+                            const val = item.val;
+                            if (val && !val._isPointer) {
+                                if (src.nodeId) val.storageNodeId = src.nodeId;
+                                this.upsertAdminSingleProduct(item.key, val);
+                                fetchedInBatch++;
+                                await new Promise(r => requestAnimationFrame(r));
+                            }
+                        }
+                    } catch (err) {
+                        console.error('Admin batch fetch error:', err);
+                        src.done = true;
+                    }
+                }
+
+                this.isFetchingBatch = false;
+
+                const anyLeft = this.productSources.some(s => !s.done);
+                if (!anyLeft) {
+                    this.allSourcesExhausted = true;
+                    if (sentinel) {
+                        const count = Object.keys(state.products).length;
+                        sentinel.innerHTML = count > 0
+                            ? `<span style="color:var(--text-muted); font-size:0.76rem;">✓ All ${count} products loaded</span>`
+                            : `<span style="color:var(--text-muted);">No products found in connected databases.</span>`;
+                    }
+                } else {
+                    if (sentinel) {
+                        sentinel.innerHTML = `<span style="color:var(--text-muted); font-size:0.76rem;">Scroll down to load 4 more products ↓</span>`;
+                    }
+                    const visibleRows = document.getElementById('adminProductList')?.children.length || 0;
+                    if (visibleRows < this.batchSize && (state.adminProductCategory !== 'All' || state.adminProductSearch.trim() !== '')) {
+                        this.loadNextAdminProductBatch();
+                    }
+                }
+            },
+
+            initAdminScrollObserver() {
+                const sentinel = document.getElementById('adminScrollSentinel');
+                if (!sentinel) return;
+
+                const obs = new IntersectionObserver((entries) => {
+                    if (entries[0].isIntersecting && !this.isFetchingBatch && !this.allSourcesExhausted) {
+                        this.loadNextAdminProductBatch();
+                    }
+                }, { rootMargin: '120px' });
+
+                obs.observe(sentinel);
+            },
+
+            // Multi-Select & Bulk Operations
+            toggleSingleProductSelect(prodId, checked) {
+                if (checked) {
+                    this.selectedProductIds.add(prodId);
+                } else {
+                    this.selectedProductIds.delete(prodId);
+                }
+                const row = document.getElementById('adm-prod-row-' + prodId);
+                if (row) row.classList.toggle('selected', checked);
+                this.updateBulkActionBar();
+            },
+
+            toggleSelectAllLoaded(checked) {
+                const visibleProds = Object.values(state.products).filter(p => this.matchesAdminFilter(p));
+                visibleProds.forEach(p => {
+                    if (checked) this.selectedProductIds.add(p.id);
+                    else this.selectedProductIds.delete(p.id);
+                });
+                this.renderAdminProducts();
+                this.updateBulkActionBar();
+            },
+
+            clearProductSelection() {
+                this.selectedProductIds.clear();
+                const masterCb = document.getElementById('selectAllLoadedCheckbox');
+                if (masterCb) masterCb.checked = false;
+                this.renderAdminProducts();
+                this.updateBulkActionBar();
+            },
+
+            updateBulkActionBar() {
+                const bar = document.getElementById('bulkActionBar');
+                const countEl = document.getElementById('selectedProdCount');
+                if (!bar || !countEl) return;
+
+                const count = this.selectedProductIds.size;
+                countEl.innerText = count;
+                bar.classList.toggle('visible', count > 0);
+            },
+
+            populateTargetFirebaseDropdowns() {
+                const nodes = Object.values(state.storageNodes || {});
+                const optionsHtml = `<option value="">-- Select Target Firebase --</option>` +
+                    nodes.map(n => `<option value="${n.id}">${n.name} (${n.config?.projectId || 'Node'})</option>`).join('');
+
+                const bulkSel = document.getElementById('bulkTargetFirebaseSelect');
+                if (bulkSel) bulkSel.innerHTML = optionsHtml;
+
+                const modalSel = document.getElementById('admProdTargetNode');
+                if (modalSel) {
+                    modalSel.innerHTML = nodes.map(n => `<option value="${n.id}">${n.name}</option>`).join('');
+                }
+            },
+
+            async bulkDeleteSelected() {
+                const ids = Array.from(this.selectedProductIds);
+                if (!ids.length) return;
+                if (!confirm(`Delete ${ids.length} selected product(s) permanently?`)) return;
+
+                for (const id of ids) {
+                    const prod = state.products[id];
+                    const nodeId = prod?.storageNodeId;
+                    if (nodeId && storageDbs[nodeId]) {
+                        await remove(ref(storageDbs[nodeId], `products/${id}`));
+                    }
+                    await remove(ref(db, `products/${id}`));
+                    delete state.products[id];
+                    const row = document.getElementById('adm-prod-row-' + id);
+                    if (row) row.remove();
+                }
+
+                this.clearProductSelection();
+                this.updateStats();
+                this.renderStorageNodes();
+                this.showToast(`🗑️ Deleted ${ids.length} product(s)!`);
+            },
+
+            async bulkOutOfStockSelected() {
+                const ids = Array.from(this.selectedProductIds);
+                if (!ids.length) return;
+
+                for (const id of ids) {
+                    const prod = state.products[id];
+                    if (!prod) continue;
+                    prod.stock = 0;
+                    const targetDb = (prod.storageNodeId && storageDbs[prod.storageNodeId]) ? storageDbs[prod.storageNodeId] : db;
+                    await update(ref(targetDb, `products/${id}`), { stock: 0 });
+                    this.upsertAdminSingleProduct(id, prod);
+                }
+
+                this.clearProductSelection();
+                this.showToast(`⚠️ Marked ${ids.length} product(s) as Out of Stock!`);
+            },
+
+            async bulkSwitchFirebaseSelected() {
+                const ids = Array.from(this.selectedProductIds);
+                const targetNodeId = document.getElementById('bulkTargetFirebaseSelect')?.value;
+                if (!ids.length) return;
+                if (!targetNodeId || !storageDbs[targetNodeId]) {
+                    this.showToast('Please select a target Firebase database first.');
+                    return;
+                }
+
+                const targetName = state.storageNodes[targetNodeId]?.name || targetNodeId;
+                let movedCount = 0;
+
+                for (const id of ids) {
+                    const prod = state.products[id];
+                    if (!prod) continue;
+                    const oldNodeId = prod.storageNodeId;
+                    if (oldNodeId === targetNodeId) continue;
+
+                    const updatedProd = { ...prod, storageNodeId: targetNodeId };
+
+                    // 1. Naye Firebase me save karein
+                    await set(ref(storageDbs[targetNodeId], `products/${id}`), updatedProd);
+
+                    // 2. Default Firebase me pointer update karein
+                    await set(ref(db, `products/${id}`), {
+                        id,
+                        _isPointer: true,
+                        storageNodeId: targetNodeId
+                    });
+
+                    // 3. Purane Firebase se delete karein
+                    if (oldNodeId && storageDbs[oldNodeId]) {
+                        await remove(ref(storageDbs[oldNodeId], `products/${id}`));
+                    }
+
+                    state.products[id] = updatedProd;
+                    this.upsertAdminSingleProduct(id, updatedProd);
+                    movedCount++;
+                }
+
+                this.clearProductSelection();
+                this.renderStorageNodes();
+                this.showToast(`✅ Switched ${movedCount} product(s) to "${targetName}"!`);
             },
 
             syncStorageNodes(nodesObj) {
@@ -755,17 +1254,8 @@
                 const countEl = document.getElementById('connectedNodesCount');
                 if (countEl) countEl.innerText = activeIds.length;
 
-                // Remove deleted nodes
-                Object.keys(storageDbs).forEach(nodeId => {
-                    if (!activeIds.includes(nodeId)) {
-                        if (storageListeners[nodeId]) storageListeners[nodeId]();
-                        delete storageListeners[nodeId];
-                        delete storageDbs[nodeId];
-                        delete state.extraProducts[nodeId];
-                    }
-                });
+                let addedNew = false;
 
-                // Connect new nodes simultaneously
                 activeIds.forEach(nodeId => {
                     const node = state.storageNodes[nodeId];
                     if (!node || !node.config || !node.config.databaseURL) return;
@@ -777,28 +1267,43 @@
                             storageApps[nodeId] = extraApp;
                             storageDbs[nodeId] = extraDb;
 
-                            storageListeners[nodeId] = onValue(ref(extraDb, 'products'), (snap) => {
-                                state.extraProducts[nodeId] = snap.val() || {};
-                                this.rebuildMergedProducts();
+                            this.productSources.push({
+                                id: nodeId,
+                                nodeId: nodeId,
+                                dbRef: ref(extraDb, 'products'),
+                                lastKey: null,
+                                done: false
                             });
+                            addedNew = true;
                         } catch (err) {
                             console.error('Failed to connect storage node:', nodeId, err);
                         }
                     }
                 });
 
-                this.rebuildMergedProducts();
+                this.populateTargetFirebaseDropdowns();
+
+                if (addedNew) {
+                    this.allSourcesExhausted = false;
+                    if ((document.getElementById('adminProductList')?.children.length || 0) < this.batchSize) {
+                        this.loadNextAdminProductBatch();
+                    }
+                }
                 if (state.isAdmin) this.renderStorageNodes();
             },
 
             setupRealtimeListeners() {
+                this.productSources = [{
+                    id: 'default',
+                    nodeId: null,
+                    dbRef: ref(db, 'products'),
+                    lastKey: null,
+                    done: false
+                }];
+                this.loadNextAdminProductBatch();
+
                 onValue(ref(db, 'storageNodes'), (snapshot) => {
                     this.syncStorageNodes(snapshot.val() || {});
-                });
-
-                onValue(ref(db, 'products'), (snapshot) => {
-                    state.productIndexes = snapshot.val() || {};
-                    this.rebuildMergedProducts();
                 });
 
                 onValue(ref(db, 'orders'), (snapshot) => {
@@ -842,13 +1347,25 @@
             },
 
             switchAdminTab(tab) {
+                const tabNames = {
+                    products: 'Products',
+                    orders: 'Orders',
+                    reviews: 'Reviews',
+                    chats: 'Live Chats',
+                    codeEditor: 'Find & Replace',
+                    storageNodes: 'Multi-Firebase',
+                    supportSettings: 'Settings'
+                };
                 ['products', 'orders', 'reviews', 'chats', 'codeEditor', 'storageNodes', 'supportSettings'].forEach(t => {
                     const el = document.getElementById(`adminTab${t.charAt(0).toUpperCase() + t.slice(1)}`);
                     if (el) el.style.display = (t === tab ? 'block' : 'none');
                 });
-                document.querySelectorAll('.admin-tab').forEach(b => {
-                    b.classList.toggle('active', b.dataset.tab === tab);
+                document.querySelectorAll('[data-menu-tab]').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.menuTab === tab);
                 });
+                const chip = document.getElementById('activeSectionChip');
+                if (chip) chip.innerText = tabNames[tab] || tab;
+
                 if (tab === 'chats') this.renderAdminChatList();
                 if (tab === 'codeEditor') this.renderCodePatches();
                 if (tab === 'storageNodes') this.renderStorageNodes();
@@ -866,7 +1383,6 @@
                 document.getElementById('adminActiveProducts').innerText = activeProducts;
             },
 
-            // Smart Firebase Config Extractor (Supports Full JS Snippet, const firebaseConfig = {...}, or JSON)
             addStorageFirebaseNode() {
                 const name = document.getElementById('fbNodeName').value.trim() || 'Storage Node';
                 const rawInput = document.getElementById('fbNodeConfig').value.trim();
@@ -934,12 +1450,12 @@
 
                 const nodes = Object.values(state.storageNodes || {});
                 if (!nodes.length) {
-                    list.innerHTML = `<p style="font-size: 0.8rem; color: var(--text-muted);">No extra Firebase nodes added yet. Add one above so product images save outside Default Firebase.</p>`;
+                    list.innerHTML = `<p style="font-size: 0.8rem; color: var(--text-muted);">No extra Firebase nodes added yet.</p>`;
                     return;
                 }
 
                 list.innerHTML = nodes.map(n => {
-                    const count = Object.keys(state.extraProducts[n.id] || {}).length;
+                    const loadedCount = Object.values(state.products).filter(p => p.storageNodeId === n.id).length;
                     return `
                         <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.3); border:1px solid var(--border-glass); padding:12px; border-radius:12px; gap:10px;">
                             <div style="min-width:0;">
@@ -950,7 +1466,7 @@
                                     ${n.config.databaseURL}
                                 </div>
                                 <div style="font-size:0.72rem; color:var(--accent-gold); margin-top:2px;">
-                                    Stored Products & Images: <strong>${count}</strong>
+                                    Loaded Products in Session: <strong>${loadedCount}</strong>
                                 </div>
                             </div>
                             <button class="btn-glass" style="padding:6px 12px; font-size:0.78rem; color:var(--accent-red); flex-shrink:0;" onclick="app.deleteStorageFirebaseNode('${n.id}')">
@@ -963,17 +1479,18 @@
 
             filterAdminProductCategory(cat) {
                 state.adminProductCategory = cat;
+                this.renderAdminProductControls();
                 this.renderAdminProducts();
             },
 
-            handleAdminProductSearch(query) {
-                state.adminProductSearch = query;
+            handleAdminProductSearch(queryStr) {
+                state.adminProductSearch = queryStr;
                 this.renderAdminProducts();
             },
 
-            renderAdminProducts() {
-                const list = document.getElementById('adminProductList');
-                if (!list) return;
+            renderAdminProductControls() {
+                const box = document.getElementById('adminProductControls');
+                if (!box) return;
 
                 const allProds = Object.values(state.products || {});
                 const catSet = new Set(['All']);
@@ -986,13 +1503,16 @@
                     state.adminProductCategory = 'All';
                 }
 
-                const controlsHtml = `
-                    <div style="margin-bottom:14px;">
-                        <div style="position:relative; margin-bottom:12px;">
+                const existingSearch = document.getElementById('adminProdSearchInput');
+                const hadFocus = existingSearch && document.activeElement === existingSearch;
+
+                box.innerHTML = `
+                    <div style="margin-bottom:12px;">
+                        <div style="position:relative; margin-bottom:10px;">
                             <i class="fa-solid fa-magnifying-glass" style="position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--text-muted);"></i>
                             <input type="text" id="adminProdSearchInput" class="form-control" 
                                 style="padding-left:38px;" 
-                                placeholder="Search products by name, category, or price..." 
+                                placeholder="Search loaded products by name, category, or price..." 
                                 value="${(state.adminProductSearch || '').replace(/"/g, '&quot;')}" 
                                 oninput="app.handleAdminProductSearch(this.value)">
                         </div>
@@ -1005,12 +1525,12 @@
                                 const isActive = state.adminProductCategory === cat;
                                 return `
                                     <button onclick="app.filterAdminProductCategory('${cat.replace(/'/g, "\\'")}')" 
-                                        style="padding:6px 14px; border-radius:99px; font-size:0.78rem; font-weight:700; white-space:nowrap; cursor:pointer; display:flex; align-items:center; gap:6px; transition:var(--transition);
+                                        style="padding:6px 13px; border-radius:99px; font-size:0.76rem; font-weight:700; white-space:nowrap; cursor:pointer; display:flex; align-items:center; gap:6px; transition:var(--transition);
                                         ${isActive 
                                             ? 'background:var(--primary-gradient); color:#fff; border:none;' 
                                             : 'background:rgba(255,255,255,0.05); color:var(--text-secondary); border:1px solid var(--border-glass);'}">
                                         <span>${cat}</span>
-                                        <span style="background:rgba(0,0,0,0.35); padding:1px 7px; border-radius:99px; font-size:0.7rem;">${count}</span>
+                                        <span style="background:rgba(0,0,0,0.35); padding:1px 7px; border-radius:99px; font-size:0.68rem;">${count}</span>
                                     </button>
                                 `;
                             }).join('')}
@@ -1018,55 +1538,28 @@
                     </div>
                 `;
 
-                let filtered = allProds;
-                if (state.adminProductCategory !== 'All') {
-                    filtered = filtered.filter(p => (p.category || '').trim() === state.adminProductCategory);
-                }
-                if (state.adminProductSearch && state.adminProductSearch.trim()) {
-                    const q = state.adminProductSearch.toLowerCase().trim();
-                    filtered = filtered.filter(p => 
-                        (p.name && p.name.toLowerCase().includes(q)) ||
-                        (p.category && p.category.toLowerCase().includes(q)) ||
-                        String(p.price).includes(q)
-                    );
-                }
-
-                const itemsHtml = filtered.length === 0 
-                    ? `<div style="text-align:center; padding:30px; background:var(--bg-card); border:1px solid var(--border-glass); border-radius:var(--radius-md); color:var(--text-muted);">
-                        <p style="font-size:0.85rem;">No products found matching your filter.</p>
-                       </div>`
-                    : filtered.map(p => {
-                        const nodeName = p.storageNodeId && state.storageNodes[p.storageNodeId] 
-                            ? state.storageNodes[p.storageNodeId].name 
-                            : 'Default DB';
-                        return `
-                        <div style="display:flex; align-items:center; justify-content:space-between; background:var(--bg-card); padding:12px; border-radius:var(--radius-md); border:1px solid var(--border-glass); gap:10px;">
-                            <div style="display:flex; align-items:center; gap:12px; min-width:0;">
-                                <img src="${p.imageUrl}" style="width:45px; height:45px; border-radius:8px; object-fit:cover; flex-shrink:0;">
-                                <div style="min-width:0;">
-                                    <div style="font-weight:700; font-size:0.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.name}</div>
-                                    <div style="font-size:0.75rem; color:var(--text-muted);">
-                                        <span style="color:var(--accent-purple); font-weight:600;">${p.category}</span> | ₹${p.price} | Stock: ${p.stock}
-                                        <span style="margin-left:6px; color:var(--accent-green); font-size:0.68rem;">[${nodeName}]</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <div style="display:flex; gap:8px; flex-shrink:0;">
-                                <button class="btn-glass" style="padding:6px 12px; font-size:0.8rem;" onclick="app.editAdminProduct('${p.id}')">Edit</button>
-                                <button class="btn-glass" style="padding:6px 12px; font-size:0.8rem; color:var(--accent-red);" onclick="app.deleteAdminProduct('${p.id}')">Delete</button>
-                            </div>
-                        </div>
-                        `;
-                    }).join('');
-
-                list.innerHTML = controlsHtml + itemsHtml;
-
-                if (state.adminProductSearch) {
+                if (hadFocus) {
                     const inp = document.getElementById('adminProdSearchInput');
                     if (inp) {
                         inp.focus();
                         inp.setSelectionRange(inp.value.length, inp.value.length);
                     }
+                }
+            },
+
+            renderAdminProducts() {
+                const list = document.getElementById('adminProductList');
+                if (!list) return;
+
+                const filtered = Object.values(state.products || {}).filter(p => this.matchesAdminFilter(p));
+                list.innerHTML = '';
+
+                filtered.forEach(p => {
+                    list.appendChild(this.createAdminProductRow(p));
+                });
+
+                if (filtered.length < this.batchSize && !this.allSourcesExhausted) {
+                    this.loadNextAdminProductBatch();
                 }
             },
 
@@ -1196,14 +1689,11 @@
 
                 const catSet = new Set(['Electronics', 'Fashion', 'Deals']);
                 Object.values(state.products || {}).forEach(p => {
-                    if (p.category && p.category.trim()) {
-                        catSet.add(p.category.trim());
-                    }
+                    if (p.category && p.category.trim()) catSet.add(p.category.trim());
                 });
                 const categories = Array.from(catSet);
 
                 datalist.innerHTML = categories.map(c => `<option value="${c.replace(/"/g, '&quot;')}">`).join('');
-
                 chipsBox.innerHTML = categories.map(c => `
                     <button type="button" onclick="document.getElementById('admProdCategory').value='${c.replace(/'/g, "\\'")}';"
                         style="background:rgba(168,85,247,0.12); border:1px solid rgba(168,85,247,0.35); color:#e9d5ff; font-size:0.72rem; font-weight:600; padding:4px 10px; border-radius:99px; cursor:pointer; transition:var(--transition);">
@@ -1214,12 +1704,13 @@
 
             openProductModal(prodId = null) {
                 if (Object.keys(storageDbs).length === 0) {
-                    this.showToast('⚠️ Pehle "Multi-Firebase Storage" tab me Extra Firebase add karein!');
+                    this.showToast('⚠️ Pehle "Multi-Firebase Storage" menu me Extra Firebase add karein!');
                     this.switchAdminTab('storageNodes');
                     return;
                 }
 
                 this.renderCategorySuggestions();
+                this.populateTargetFirebaseDropdowns();
 
                 document.getElementById('adminProductModalTitle').innerText = prodId ? 'Edit Product' : 'Add New Product';
                 document.getElementById('admProdId').value = prodId || '';
@@ -1233,8 +1724,11 @@
                     document.getElementById('admProdCategory').value = p.category || '';
                     document.getElementById('admProdPrice').value = p.price || '';
                     document.getElementById('admProdOrigPrice').value = p.originalPrice || '';
-                    document.getElementById('admProdStock').value = p.stock || 0;
+                    document.getElementById('admProdStock').value = p.stock ?? 0;
                     document.getElementById('admProdDesc').value = p.description || '';
+                    if (p.storageNodeId && document.getElementById('admProdTargetNode')) {
+                        document.getElementById('admProdTargetNode').value = p.storageNodeId;
+                    }
 
                     const combined = [p.imageUrl, ...(p.gallery || [])].filter(Boolean);
                     this.adminTempImages = [...new Set(combined)];
@@ -1259,7 +1753,7 @@
                 this.openProductModal(id);
             },
 
-            saveAdminProduct() {
+            async saveAdminProduct() {
                 const id = document.getElementById('admProdId').value || ('prod_' + Date.now());
                 const name = document.getElementById('admProdName').value.trim();
                 const category = document.getElementById('admProdCategory').value.trim();
@@ -1267,16 +1761,14 @@
                 const originalPrice = Number(document.getElementById('admProdOrigPrice').value) || Math.round(price * 1.3);
                 const stock = Number(document.getElementById('admProdStock').value) || 0;
                 const description = document.getElementById('admProdDesc').value.trim();
+                const selectedTargetNodeId = document.getElementById('admProdTargetNode')?.value;
 
                 const pendingQty = parseInt(document.getElementById('admTierQtyInput')?.value);
                 const pendingOff = parseInt(document.getElementById('admTierOffInput')?.value);
                 if (pendingQty >= 2 && pendingOff > 0) {
                     const existIdx = this.adminTempTiers.findIndex(t => Number(t.qty) === pendingQty);
-                    if (existIdx !== -1) {
-                        this.adminTempTiers[existIdx].discount = pendingOff;
-                    } else {
-                        this.adminTempTiers.push({ qty: pendingQty, discount: pendingOff });
-                    }
+                    if (existIdx !== -1) this.adminTempTiers[existIdx].discount = pendingOff;
+                    else this.adminTempTiers.push({ qty: pendingQty, discount: pendingOff });
                 }
 
                 if (!name || !category || !price || this.adminTempImages.length === 0) {
@@ -1290,15 +1782,11 @@
                     return;
                 }
 
-                // Choose existing node if editing, otherwise pick node with fewest products (Load Balancing)
-                let targetNodeId = state.products[id]?.storageNodeId;
-                if (!targetNodeId || !storageDbs[targetNodeId]) {
-                    targetNodeId = availableNodeIds.reduce((minId, currId) => {
-                        const minCount = Object.keys(state.extraProducts[minId] || {}).length;
-                        const currCount = Object.keys(state.extraProducts[currId] || {}).length;
-                        return currCount < minCount ? currId : minId;
-                    }, availableNodeIds[0]);
-                }
+                const targetNodeId = (selectedTargetNodeId && storageDbs[selectedTargetNodeId])
+                    ? selectedTargetNodeId
+                    : availableNodeIds[0];
+
+                const oldNodeId = state.products[id]?.storageNodeId;
 
                 const imageUrl = this.adminTempImages[0];
                 const gallery = [...this.adminTempImages];
@@ -1311,19 +1799,22 @@
                     storageNodeId: targetNodeId
                 };
 
-                // Save full product & heavy images ONLY in Extra Storage Firebase
-                set(ref(storageDbs[targetNodeId], `products/${id}`), payload).then(() => {
-                    // Keep only lightweight pointer in Default Firebase
-                    set(ref(db, `products/${id}`), {
-                        id,
-                        _isPointer: true,
-                        storageNodeId: targetNodeId
-                    });
-
-                    const nodeName = state.storageNodes[targetNodeId]?.name || targetNodeId;
-                    this.showToast(`✅ Saved in ${nodeName} (Multi-Firebase Storage)!`);
-                    this.closeModal('adminProductModal');
+                await set(ref(storageDbs[targetNodeId], `products/${id}`), payload);
+                await set(ref(db, `products/${id}`), {
+                    id,
+                    _isPointer: true,
+                    storageNodeId: targetNodeId
                 });
+
+                // Agar edit karte waqt Firebase node badla gaya ho to purane node se delete karein
+                if (oldNodeId && oldNodeId !== targetNodeId && storageDbs[oldNodeId]) {
+                    await remove(ref(storageDbs[oldNodeId], `products/${id}`));
+                }
+
+                this.upsertAdminSingleProduct(id, payload);
+                const nodeName = state.storageNodes[targetNodeId]?.name || targetNodeId;
+                this.showToast(`✅ Saved in "${nodeName}"!`);
+                this.closeModal('adminProductModal');
             },
 
             deleteAdminProduct(id) {
@@ -1333,6 +1824,12 @@
                         remove(ref(storageDbs[nodeId], `products/${id}`));
                     }
                     remove(ref(db, `products/${id}`)).then(() => {
+                        delete state.products[id];
+                        this.selectedProductIds.delete(id);
+                        this.updateBulkActionBar();
+                        const row = document.getElementById('adm-prod-row-' + id);
+                        if (row) row.remove();
+                        this.updateStats();
                         this.showToast('Product removed.');
                     });
                 }
@@ -1534,10 +2031,7 @@ ${itemsSummary}`;
 
             updateOrderStatus(dbKey, newStatus) {
                 const updateData = { status: newStatus };
-                if (newStatus === 'Delivered') {
-                    updateData.deliveredAt = Date.now();
-                }
-
+                if (newStatus === 'Delivered') updateData.deliveredAt = Date.now();
                 update(ref(db, `orders/${dbKey}`), updateData).then(() => {
                     this.showToast(`Order status updated to "${newStatus}"`);
                 });
@@ -1750,16 +2244,7 @@ ${itemsSummary}`;
                     return;
                 }
 
-                const payload = {
-                    id,
-                    title,
-                    targetType,
-                    findCode,
-                    replaceCode,
-                    active: true,
-                    updatedAt: Date.now()
-                };
-
+                const payload = { id, title, targetType, findCode, replaceCode, active: true, updatedAt: Date.now() };
                 set(ref(db, `liveCodePatches/${id}`), payload).then(() => {
                     this.showToast('✅ Live patch applied to User Panel!');
                     this.resetCodePatchForm();
@@ -1796,7 +2281,7 @@ ${itemsSummary}`;
             },
 
             deleteCodePatch(id) {
-                if (confirm('Delete this Find & Replace rule? User Panel will revert to original code.')) {
+                if (confirm('Delete this Find & Replace rule?')) {
                     remove(ref(db, `liveCodePatches/${id}`)).then(() => {
                         this.showToast('Rule deleted.');
                     });
@@ -1809,7 +2294,7 @@ ${itemsSummary}`;
 
                 const items = Object.values(state.codePatches || {}).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
                 if (!items.length) {
-                    list.innerHTML = `<p style="font-size: 0.8rem; color: var(--text-muted);">No saved rules yet. Create one above to modify User Panel live.</p>`;
+                    list.innerHTML = `<p style="font-size: 0.8rem; color: var(--text-muted);">No saved rules yet.</p>`;
                     return;
                 }
 
