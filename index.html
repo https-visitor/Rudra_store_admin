@@ -460,6 +460,10 @@
                         <span class="left-part"><i class="fa-solid fa-truck-fast"></i> Customer Orders</span>
                     </button>
 
+                    <button class="nav-menu-item" data-menu-tab="salesStats" onclick="app.switchAdminTab('salesStats'); app.toggleAdminMenu(false);">
+                        <span class="left-part"><i class="fa-solid fa-chart-column"></i> Product Sales Ledger</span>
+                    </button>
+
                     <button class="nav-menu-item" data-menu-tab="reviews" onclick="app.switchAdminTab('reviews'); app.toggleAdminMenu(false);">
                         <span class="left-part"><i class="fa-solid fa-star-half-stroke"></i> Reviews & Moderation</span>
                     </button>
@@ -595,6 +599,24 @@
             <!-- Tab: Orders Management -->
             <div id="adminTabOrders" style="display:none;">
                 <div id="adminOrderList" style="display:flex; flex-direction:column; gap:14px;"></div>
+            </div>
+
+            <!-- Tab: Permanent Product Sales Ledger (Survives Order Deletion) -->
+            <div id="adminTabSalesStats" style="display:none;">
+                <div style="background:var(--bg-card); border:1px solid var(--border-glass); border-radius:var(--radius-lg); padding:18px; margin-bottom:16px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:6px;">
+                        <h3 style="font-size:1.05rem; font-weight:800;">
+                            <i class="fa-solid fa-chart-line gradient-text"></i> Permanent Product Sales Record
+                        </h3>
+                        <button class="btn-glass" style="padding:7px 12px; font-size:0.78rem; color:var(--accent-green); border-color:rgba(16,185,129,0.4);" onclick="app.syncSalesLedgerFromExistingOrders()">
+                            <i class="fa-solid fa-rotate"></i> Sync From Existing Orders
+                        </button>
+                    </div>
+                    <p style="font-size:0.8rem; color:var(--text-secondary);">
+                        Orders delete karne par bhi yahan har product ke total sold pieces aur revenue permanently safe rahenge.
+                    </p>
+                </div>
+                <div id="adminSalesLedgerList" style="display:flex; flex-direction:column; gap:10px;"></div>
             </div>
 
             <!-- Tab: Reviews & Moderation -->
@@ -735,6 +757,16 @@
                     <div class="form-group">
                         <label>Top Banner Text</label>
                         <input type="text" id="settingBannerText" class="form-control" placeholder="Banner text">
+                    </div>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                        <div class="form-group">
+                            <label>Price Tax Badge (Home Page)</label>
+                            <input type="text" id="settingPriceTaxTag" class="form-control" placeholder="e.g. Without GST">
+                        </div>
+                        <div class="form-group">
+                            <label>Delivery Badge (Home Page)</label>
+                            <input type="text" id="settingDeliveryTag" class="form-control" placeholder="e.g. Free Delivery">
+                        </div>
                     </div>
                     <div class="form-group">
                         <label>WhatsApp Number (With country code)</label>
@@ -892,10 +924,13 @@
             chats: {},
             activeChatId: null,
             codePatches: {},
+            salesLedger: {},
             settings: {
                 storeName: "RUDRA STORE",
                 bannerText: "🚀 Special Launch Sale: Use code APEXNEW for free express shipping!",
                 currency: "₹",
+                priceTaxTag: "Without GST",
+                deliveryTag: "Free Delivery",
                 whatsapp: "919876543210",
                 gmail: "support@apexstore.com",
                 telegram: "apexstore_support"
@@ -1363,19 +1398,25 @@
                     state.codePatches = snapshot.val() || {};
                     if (state.isAdmin) this.renderCodePatches();
                 });
+
+                onValue(ref(db, 'productSalesStats'), (snapshot) => {
+                    state.salesLedger = snapshot.val() || {};
+                    if (state.isAdmin) this.renderSalesLedger();
+                });
             },
 
             switchAdminTab(tab) {
                 const tabNames = {
                     products: 'Products',
                     orders: 'Orders',
+                    salesStats: 'Sales Ledger',
                     reviews: 'Reviews',
                     chats: 'Live Chats',
                     codeEditor: 'Find & Replace',
                     storageNodes: 'Multi-Firebase',
                     supportSettings: 'Settings'
                 };
-                ['products', 'orders', 'reviews', 'chats', 'codeEditor', 'storageNodes', 'supportSettings'].forEach(t => {
+                ['products', 'orders', 'salesStats', 'reviews', 'chats', 'codeEditor', 'storageNodes', 'supportSettings'].forEach(t => {
                     const el = document.getElementById(`adminTab${t.charAt(0).toUpperCase() + t.slice(1)}`);
                     if (el) el.style.display = (t === tab ? 'block' : 'none');
                 });
@@ -1385,6 +1426,7 @@
                 const chip = document.getElementById('activeSectionChip');
                 if (chip) chip.innerText = tabNames[tab] || tab;
 
+                if (tab === 'salesStats') this.renderSalesLedger();
                 if (tab === 'chats') this.renderAdminChatList();
                 if (tab === 'codeEditor') this.renderCodePatches();
                 if (tab === 'storageNodes') this.renderStorageNodes();
@@ -1991,15 +2033,201 @@
                                 </div>
                             </div>
 
-                            <div style="display:flex; align-items:center; justify-content:space-between; background:rgba(255,255,255,0.03); padding:8px 12px; border-radius:8px;">
-                                <span style="font-size:0.8rem; font-weight:600; color:var(--text-secondary);">Order Status:</span>
-                                <select class="form-control" style="width:auto; padding:6px 12px; font-size:0.8rem; font-weight:600;" onchange="app.updateOrderStatus('${key}', this.value)">
-                                    <option value="Confirmed" ${ord.status==='Confirmed'?'selected':''}>Confirmed</option>
-                                    <option value="Packed" ${ord.status==='Packed'?'selected':''}>Packed</option>
-                                    <option value="Shipped" ${ord.status==='Shipped'?'selected':''}>Shipped</option>
-                                    <option value="Out for delivery" ${ord.status==='Out for delivery'?'selected':''}>Out for delivery</option>
-                                    <option value="Delivered" ${ord.status==='Delivered'?'selected':''}>Delivered</option>
-                                </select>
+                            <!-- All 5 Steps Date Editor -->
+                            <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border-glass); border-radius:10px; padding:10px 12px; margin-bottom:10px;">
+                                <div style="font-size:0.75rem; font-weight:700; color:var(--accent-purple); margin-bottom:8px;">
+                                    <i class="fa-regular fa-calendar-days"></i> Tracking Step Dates (Visible to Customer):
+                                </div>
+                                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap:6px; margin-bottom:8px;">
+                                    ${['Confirmed', 'Packed', 'Shipped', 'Out for delivery', 'Delivered'].map((step, i) => {
+                                        const defaultDt = i === 0 && ord.timestamp
+                                            ? new Date(Number(ord.timestamp)).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+                                            : '';
+                                        const val = (ord.statusDates && ord.statusDates[step]) ? ord.statusDates[step] : defaultDt;
+                                        return `
+                                            <div>
+                                                <label style="font-size:0.65rem; color:var(--text-secondary); display:block; margin-bottom:2px;">${step}</label>
+                                                <input type="text" id="stepDate-${key}-${i}" class="form-control" style="padding:5px 8px; font-size:0.74rem;" value="${val.replace(/"/g, '&quot;')}" placeholder="e.g. 08 Dec 2026">
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                                <button class="btn-glass" style="width:100%; padding:6px; font-size:0.76rem; color:var(--accent-gold); border-color:rgba(245,158,11,0.4);" onclick="app.saveOrderStepDates('${key}')">
+                                    <i class="fa-solid fa-calendar-check"></i> Save Step Dates
+                                </button>
+                            </div>
+
+                            <!-- Status Dropdown + WhatsApp Receipt + Safe Delete -->
+                            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:rgba(255,255,255,0.03); padding:8px 12px; border-radius:8px;">
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <span style="font-size:0.8rem; font-weight:600; color:var(--text-secondary);">Status:</span>
+                                    <select id="statusSelect-${key}" class="form-control" style="width:auto; padding:6px 10px; font-size:0.8rem; font-weight:600;" onchange="app.updateOrderStatus('${key}', this.value)">
+                                        <option value="Confirmed" ${ord.status==='Confirmed'?'selected':''}>Confirmed</option>
+                                        <option value="Packed" ${ord.status==='Packed'?'selected':''}>Packed</option>
+                                        <option value="Shipped" ${ord.status==='Shipped'?'selected':''}>Shipped</option>
+                                        <option value="Out for delivery" ${ord.status==='Out for delivery'?'selected':''}>Out for delivery</option>
+                                        <option value="Delivered" ${ord.status==='Delivered'?'selected':''}>Delivered</option>
+                                    </select>
+                                </div>
+
+                                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                    <button class="btn-gradient" style="padding:6px 12px; font-size:0.76rem; background:linear-gradient(135deg,#16a34a,#22c55e);" onclick="app.sendWhatsAppReceipt('${key}')">
+                                        <i class="fa-brands fa-whatsapp"></i> Send Receipt
+                                    </button>
+                                    <button class="btn-glass" style="padding:6px 10px; font-size:0.76rem; color:var(--accent-red); border-color:rgba(239,68,68,0.4);" onclick="app.deleteOrderKeepSales('${key}')" title="Delete order history but keep product sales count">
+                                        <i class="fa-solid fa-trash-can"></i> Delete Order
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            },
+
+            saveOrderStepDates(dbKey) {
+                const steps = ['Confirmed', 'Packed', 'Shipped', 'Out for delivery', 'Delivered'];
+                const statusDates = {};
+                steps.forEach((step, idx) => {
+                    const inp = document.getElementById(`stepDate-${dbKey}-${idx}`);
+                    if (inp && inp.value.trim()) {
+                        statusDates[step] = inp.value.trim();
+                    }
+                });
+                update(ref(db, `orders/${dbKey}`), { statusDates }).then(() => {
+                    this.showToast('📅 All step dates updated!');
+                });
+            },
+
+            sendWhatsAppReceipt(dbKey) {
+                const ord = state.orders[dbKey];
+                if (!ord) return;
+
+                let cleanPhone = (ord.phone || '').replace(/[^0-9]/g, '');
+                if (cleanPhone.length === 10) cleanPhone = '91' + cleanPhone;
+
+                const orderDateObj = ord.timestamp ? new Date(Number(ord.timestamp)) : new Date();
+                const orderDate = orderDateObj.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+                const orderTime = orderDateObj.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+
+                const totalAmt = Number(ord.totalAmount) || 0;
+                const paidAmt = Number(ord.paidAmount) || 0;
+                const pendingAmt = Math.max(0, totalAmt - paidAmt);
+
+                const itemsLines = (ord.items || []).map((it, idx) =>
+                    `${idx + 1}. *${it.name}* (Qty: ${it.qty}) — ₹${(Number(it.price) * Number(it.qty)).toLocaleString()}`
+                ).join('\n');
+
+                const dates = ord.statusDates || {};
+                const timelineLines = ['Confirmed', 'Packed', 'Shipped', 'Out for delivery', 'Delivered']
+                    .filter(st => dates[st])
+                    .map(st => `• ${st}: ${dates[st]}`)
+                    .join('\n');
+
+                const receiptMsg =
+`*${state.settings.storeName || 'RUDRA STORE'} — ORDER RECEIPT* 🧾
+
+*Order ID:* #${ord.orderId}
+*Date & Time:* ${orderDate} at ${orderTime}
+*Current Status:* *${ord.status}*
+${timelineLines ? `\n*Tracking Dates:*\n${timelineLines}\n` : ''}
+*Customer:* ${ord.customerName}
+*Mobile:* ${ord.phone}
+*Address:* ${ord.address}
+
+*Ordered Products:*
+${itemsLines}
+
+*Payment Summary (${ord.paymentMethod}):*
+• Total Amount: ₹${totalAmt.toLocaleString()}
+• Paid Payment: ₹${paidAmt.toLocaleString()}
+• Pending Payment: ₹${pendingAmt.toLocaleString()}
+
+Thank you for shopping with us! 🙏`;
+
+                const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(receiptMsg)}`;
+                window.open(waUrl, '_blank');
+            },
+
+            async recordOrderToSalesLedger(ord) {
+                if (!ord || !Array.isArray(ord.items)) return;
+                for (const item of ord.items) {
+                    const pid = item.productId || ('item_' + (item.name || '').replace(/\W+/g, '_'));
+                    const qty = Number(item.qty) || 1;
+                    const rev = (Number(item.price) || 0) * qty;
+
+                    const snap = await get(ref(db, `productSalesStats/${pid}`));
+                    const existing = snap.exists() ? snap.val() : {
+                        productId: pid,
+                        name: item.name || 'Product',
+                        totalSold: 0,
+                        totalRevenue: 0
+                    };
+
+                    await set(ref(db, `productSalesStats/${pid}`), {
+                        productId: pid,
+                        name: item.name || existing.name,
+                        totalSold: (Number(existing.totalSold) || 0) + qty,
+                        totalRevenue: (Number(existing.totalRevenue) || 0) + rev,
+                        lastSoldAt: Date.now()
+                    });
+                }
+            },
+
+            async deleteOrderKeepSales(dbKey) {
+                const ord = state.orders[dbKey];
+                if (!ord) return;
+                if (!confirm(`Delete Order #${ord.orderId} from history?\n(Note: Product sold quantity will remain safely saved in Product Sales Ledger)`)) return;
+
+                // Agar order Delivered tha aur pehle ledger me count nahi hua tha, toh pehle save karein
+                if ((ord.status || '').toLowerCase() === 'delivered' && !ord.salesRecorded) {
+                    await this.recordOrderToSalesLedger(ord);
+                }
+
+                await remove(ref(db, `orders/${dbKey}`));
+                this.showToast('🗑️ Order deleted! Product sales data preserved.');
+            },
+
+            async syncSalesLedgerFromExistingOrders() {
+                const deliveredOrders = Object.entries(state.orders || {}).filter(
+                    ([_, o]) => (o.status || '').toLowerCase() === 'delivered' && !o.salesRecorded
+                );
+                if (!deliveredOrders.length) {
+                    this.showToast('All delivered orders are already synced!');
+                    return;
+                }
+                for (const [key, ord] of deliveredOrders) {
+                    await this.recordOrderToSalesLedger(ord);
+                    await update(ref(db, `orders/${key}`), { salesRecorded: true });
+                }
+                this.showToast(`✅ Synced ${deliveredOrders.length} delivered order(s) to Sales Ledger!`);
+            },
+
+            renderSalesLedger() {
+                const list = document.getElementById('adminSalesLedgerList');
+                if (!list) return;
+
+                const records = Object.values(state.salesLedger || {}).sort((a, b) => (b.totalSold || 0) - (a.totalSold || 0));
+                if (!records.length) {
+                    list.innerHTML = `<p style="font-size:0.82rem; color:var(--text-muted); text-align:center; padding:24px;">No delivered product sales recorded yet. Click "Sync From Existing Orders" above.</p>`;
+                    return;
+                }
+
+                list.innerHTML = records.map((rec, idx) => {
+                    const liveProd = state.products[rec.productId] || {};
+                    const imgSrc = liveProd.imageUrl || 'https://via.placeholder.com/50';
+                    return `
+                        <div style="display:flex; align-items:center; justify-content:space-between; background:var(--bg-card); border:1px solid var(--border-glass); padding:12px; border-radius:var(--radius-md); gap:12px;">
+                            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                                <span style="font-weight:800; color:var(--accent-gold); font-size:0.85rem;">#${idx + 1}</span>
+                                <img src="${imgSrc}" style="width:44px; height:44px; border-radius:8px; object-fit:cover; background:#111;">
+                                <div style="min-width:0;">
+                                    <div style="font-weight:700; font-size:0.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${rec.name}</div>
+                                    <div style="font-size:0.75rem; color:var(--text-secondary);">Revenue: <strong style="color:var(--accent-green);">₹${Number(rec.totalRevenue || 0).toLocaleString()}</strong></div>
+                                </div>
+                            </div>
+                            <div style="text-align:right; flex-shrink:0; background:rgba(168,85,247,0.15); border:1px solid rgba(168,85,247,0.4); padding:6px 12px; border-radius:10px;">
+                                <div style="font-size:1rem; font-weight:800; color:#fff;">${Number(rec.totalSold || 0)} Pcs</div>
+                                <div style="font-size:0.65rem; color:var(--accent-purple); font-weight:700;">TOTAL SOLD</div>
                             </div>
                         </div>
                     `;
@@ -2048,12 +2276,26 @@ ${itemsSummary}`;
                 });
             },
 
-            updateOrderStatus(dbKey, newStatus) {
-                const updateData = { status: newStatus };
-                if (newStatus === 'Delivered') updateData.deliveredAt = Date.now();
-                update(ref(db, `orders/${dbKey}`), updateData).then(() => {
-                    this.showToast(`Order status updated to "${newStatus}"`);
-                });
+            async updateOrderStatus(dbKey, newStatus) {
+                const ord = state.orders[dbKey] || {};
+                const todayStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+                const updatedDates = { ...(ord.statusDates || {}) };
+                if (!updatedDates[newStatus]) {
+                    updatedDates[newStatus] = todayStr;
+                }
+
+                const updateData = { status: newStatus, statusDates: updatedDates };
+
+                if (newStatus === 'Delivered') {
+                    updateData.deliveredAt = Date.now();
+                    if (!ord.salesRecorded) {
+                        await this.recordOrderToSalesLedger(ord);
+                        updateData.salesRecorded = true;
+                    }
+                }
+
+                await update(ref(db, `orders/${dbKey}`), updateData);
+                this.showToast(`Order status updated to "${newStatus}" (${updatedDates[newStatus]})`);
             },
 
             renderAdminReviews() {
@@ -2116,6 +2358,8 @@ ${itemsSummary}`;
                 const s = state.settings;
                 document.getElementById('settingStoreName').value = s.storeName || '';
                 document.getElementById('settingBannerText').value = s.bannerText || '';
+                document.getElementById('settingPriceTaxTag').value = s.priceTaxTag ?? 'Without GST';
+                document.getElementById('settingDeliveryTag').value = s.deliveryTag ?? 'Free Delivery';
                 document.getElementById('settingWhatsapp').value = s.whatsapp || '';
                 document.getElementById('settingGmail').value = s.gmail || '';
                 document.getElementById('settingTelegram').value = s.telegram || '';
@@ -2128,6 +2372,8 @@ ${itemsSummary}`;
                 const payload = {
                     storeName: document.getElementById('settingStoreName').value.trim(),
                     bannerText: document.getElementById('settingBannerText').value.trim(),
+                    priceTaxTag: document.getElementById('settingPriceTaxTag').value.trim(),
+                    deliveryTag: document.getElementById('settingDeliveryTag').value.trim(),
                     whatsapp: document.getElementById('settingWhatsapp').value.trim(),
                     gmail: document.getElementById('settingGmail').value.trim(),
                     telegram: document.getElementById('settingTelegram').value.trim(),
@@ -2137,7 +2383,7 @@ ${itemsSummary}`;
                 };
 
                 update(ref(db, 'settings'), payload).then(() => {
-                    this.showToast('Store & Admin Button settings saved!');
+                    this.showToast('Store, Tax/Delivery & Admin Button settings saved!');
                 });
             },
 
@@ -2385,4 +2631,4 @@ ${itemsSummary}`;
         window.addEventListener('DOMContentLoaded', () => app.init());
     </script>
 </body>
-</html>
+    </html>
